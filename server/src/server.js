@@ -2,8 +2,26 @@ const express = require('express');
 const app = express();
 const port = 3000;
 
-app.get('/', (req, res) => {
-    res.send('Hello World!');
+const { connectDB } = require('./config/index');
+const routes = require('./routes/index');
+
+const cors = require('cors');
+const bodyParser = require('body-parser');
+
+app.use(cors({ origin: '*' }));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.json());
+
+connectDB();
+routes(app);
+
+app.use((err, req, res, next) => {
+    const statusCode = err.statusCode || 500;
+    res.status(statusCode).json({
+        success: false,
+        message: err.message || 'Lỗi server',
+    });
 });
 
 app.listen(port, () => {
