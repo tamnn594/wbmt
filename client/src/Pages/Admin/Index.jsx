@@ -9,12 +9,14 @@ import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     FileOutlined,
+    BuildOutlined,
 } from '@ant-design/icons';
 import { useState } from 'react';
 
 import ManagerProduct from './Components/ManagerProducts/ManagerProduct';
 import DashBoard from './Components/DashBoard/DashBoard';
 import ManagerCategory from './Components/ManagerCategory/ManagerCategory';
+import ManagerProductComponent from './Components/ManagerProductComponent/ManagerProductComponent';
 
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
@@ -40,6 +42,11 @@ function Admin() {
             icon: <FileOutlined />,
             label: 'Quản lý danh mục',
         },
+        {
+            key: 'productComponent',
+            icon: <BuildOutlined />,
+            label: 'Quản lý linh kiện',
+        },
     ];
 
     const userMenuItems = [
@@ -64,6 +71,8 @@ function Admin() {
                 return <DashBoard />;
             case 'category':
                 return <ManagerCategory />;
+            case 'productComponent':
+                return <ManagerProductComponent />;
             default:
                 return <DashBoard />;
         }

@@ -1,21 +1,29 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
 
-const category = connect.define('category', {
-    id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true,
+const category = connect.define(
+    'category',
+    {
+        id: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+        },
+        name: {
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
+        image: {
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
     },
-    name: {
-        type: DataTypes.STRING,
-        allowNull: false,
+    {
+        tableName: 'category', // Chỉ định rõ tên bảng
+        freezeTableName: true, // Ngăn Sequelize thêm 's' vào tên bảng
+        timestamps: true,
     },
-    image: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-});
+);
 
 category
     .sync({ force: false })

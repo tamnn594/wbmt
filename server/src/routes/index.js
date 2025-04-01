@@ -1,6 +1,7 @@
 const userRoutes = require('./users.routes');
 const productRoutes = require('./products.routes');
 const categoryRoutes = require('./category.routes');
+const productComponentRoutes = require('./productComponent.routes');
 
 const multer = require('multer');
 const path = require('path');
@@ -31,6 +32,9 @@ function routes(app) {
     app.get('/api/get-all-category', categoryRoutes);
     app.delete('/api/delete-category', categoryRoutes);
     app.post('/api/update-category', categoryRoutes);
+
+    //// product component
+    app.post('/api/create-product-component', productComponentRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;

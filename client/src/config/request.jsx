@@ -52,6 +52,13 @@ export const requestDeleteProduct = async (id) => {
     return res.data;
 };
 
+///// product component
+
+export const requestCreateProductComponent = async (data) => {
+    const res = await request.post('/api/create-product-component', data);
+    return res.data;
+};
+
 export const requestUploadImage = async (data) => {
     const res = await request.post('/api/upload', data);
     return res.data;

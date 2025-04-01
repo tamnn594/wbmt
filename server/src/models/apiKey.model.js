@@ -1,6 +1,8 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
 
+const modelUser = require('./users.model');
+
 const apiKey = connect.define('apiKey', {
     id: {
         type: DataTypes.UUID,
@@ -10,6 +12,10 @@ const apiKey = connect.define('apiKey', {
     userId: {
         type: DataTypes.UUID,
         allowNull: false,
+        references: {
+            model: modelUser,
+            key: 'id',
+        },
     },
     publicKey: {
         type: DataTypes.TEXT,
@@ -20,6 +26,13 @@ const apiKey = connect.define('apiKey', {
         allowNull: false,
     },
 });
+
+apiKey.associate = (models) => {
+    apiKey.belongsTo(models.User, {
+        foreignKey: 'userId',
+        as: 'user',
+    });
+};
 
 apiKey
     .sync({ force: false })

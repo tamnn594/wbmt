@@ -36,7 +36,14 @@ const User = connect.define('User', {
     },
 });
 
-User.sync({ force: true })
+User.associate = (models) => {
+    User.hasMany(models.apiKey, {
+        foreignKey: 'userId',
+        as: 'apiKeys',
+    });
+};
+
+User.sync({ force: false })
     .then(() => {
         console.log('User table has been created.');
     })
