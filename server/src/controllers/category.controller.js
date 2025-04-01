@@ -38,7 +38,6 @@ class controllerCategory {
 
     async updateCategory(req, res) {
         const { name, image, id } = req.body;
-        console.log(req.body);
 
         const category = await modelCategory.findByPk(id);
         if (!category) {

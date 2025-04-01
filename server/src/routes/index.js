@@ -21,7 +21,10 @@ function routes(app) {
     app.post('/api/login', userRoutes);
 
     ///// product
-    app.post('/api/products', productRoutes);
+    app.post('/api/create-product', productRoutes);
+    app.get('/api/get-products', productRoutes);
+    app.post('/api/update-product', productRoutes);
+    app.delete('/api/delete-product', productRoutes);
 
     //// category
     app.post('/api/create-category', categoryRoutes);

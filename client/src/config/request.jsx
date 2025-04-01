@@ -28,7 +28,36 @@ export const requestCreateCategory = async (data) => {
     return res.data;
 };
 
+//// product
+
+export const requestCreateProduct = async (data) => {
+    const res = await request.post('/api/create-product', data);
+    return res.data;
+};
+
+export const requestGetProducts = async () => {
+    const res = await request.get('/api/get-products');
+    return res.data;
+};
+
+export const requestUpdateProduct = async (data) => {
+    const res = await request.post('/api/update-product', data);
+    return res.data;
+};
+
+export const requestDeleteProduct = async (id) => {
+    const res = await request.delete('/api/delete-product', {
+        params: { id },
+    });
+    return res.data;
+};
+
 export const requestUploadImage = async (data) => {
     const res = await request.post('/api/upload', data);
+    return res.data;
+};
+
+export const requestUploadImages = async (data) => {
+    const res = await request.post('/api/uploads', data);
     return res.data;
 };
