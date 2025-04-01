@@ -11,4 +11,7 @@ router.get('/api/get-products', asyncHandler(controllerProducts.getProducts));
 router.post('/api/update-product', asyncHandler(controllerProducts.updateProduct));
 router.delete('/api/delete-product', asyncHandler(controllerProducts.deleteProduct));
 
+router.get('/api/get-products-by-categories', asyncHandler(controllerProducts.getProductsByCategories));
+router.get('/api/get-product-by-id', asyncHandler(controllerProducts.getProductById));
+
 module.exports = router;

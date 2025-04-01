@@ -7,5 +7,9 @@ const { asyncHandler } = require('../auth/checkAuth');
 
 router.post('/api/register', asyncHandler(controllerUser.registerUser));
 router.post('/api/login', asyncHandler(controllerUser.loginUser));
+router.get('/api/auth', authUser, asyncHandler(controllerUser.authUser));
+router.get('/api/refresh-token', asyncHandler(controllerUser.refreshToken));
+
+router.get('/api/logout', authUser, asyncHandler(controllerUser.logout));
 
 module.exports = router;

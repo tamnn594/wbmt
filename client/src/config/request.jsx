@@ -1,7 +1,8 @@
 import axios from 'axios';
-
+import cookies from 'js-cookie';
 const request = axios.create({
     baseURL: 'http://localhost:3000',
+    withCredentials: true,
 });
 
 export default request;
@@ -52,6 +53,18 @@ export const requestDeleteProduct = async (id) => {
     return res.data;
 };
 
+export const requestGetProductsByCategories = async () => {
+    const res = await request.get('/api/get-products-by-categories');
+    return res.data;
+};
+
+export const requestGetProductById = async (id) => {
+    const res = await request.get('/api/get-product-by-id', {
+        params: { id },
+    });
+    return res.data;
+};
+
 ///// product component
 
 export const requestCreateProductComponent = async (data) => {
@@ -68,3 +81,81 @@ export const requestUploadImages = async (data) => {
     const res = await request.post('/api/uploads', data);
     return res.data;
 };
+
+//// user
+export const requestLogin = async (data) => {
+    const res = await request.post('/api/login', data);
+    return res.data;
+};
+
+export const requestRegister = async (data) => {
+    const res = await request.post('/api/register', data);
+    return res.data;
+};
+
+export const requestAuth = async () => {
+    const res = await request.get('/api/auth');
+    return res.data;
+};
+
+const requestRefreshToken = async () => {
+    const res = await request.get('/api/refresh-token');
+    return res.data;
+};
+
+export const requestLogout = async () => {
+    const res = await request.get('/api/logout');
+    return res.data;
+};
+
+let isRefreshing = false;
+let failedRequestsQueue = [];
+
+request.interceptors.response.use(
+    (response) => response, // Trả về nếu không có lỗi
+    async (error) => {
+        const originalRequest = error.config;
+
+        // Nếu lỗi 401 (Unauthorized) và request chưa từng thử refresh
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true;
+
+            if (!isRefreshing) {
+                isRefreshing = true;
+
+                try {
+                    // Gửi yêu cầu refresh token
+                    const token = cookies.get('logged');
+                    if (!token) {
+                        return;
+                    }
+                    await requestRefreshToken();
+
+                    // Xử lý lại tất cả các request bị lỗi 401 trước đó
+                    failedRequestsQueue.forEach((req) => req.resolve());
+                    failedRequestsQueue = [];
+                } catch (refreshError) {
+                    // Nếu refresh thất bại, đăng xuất
+                    failedRequestsQueue.forEach((req) => req.reject(refreshError));
+                    failedRequestsQueue = [];
+                    localStorage.clear();
+                    window.location.href = '/login'; // Chuyển về trang đăng nhập
+                } finally {
+                    isRefreshing = false;
+                }
+            }
+
+            // Trả về một Promise để retry request sau khi token mới được cập nhật
+            return new Promise((resolve, reject) => {
+                failedRequestsQueue.push({
+                    resolve: () => {
+                        resolve(request(originalRequest));
+                    },
+                    reject: (err) => reject(err),
+                });
+            });
+        }
+
+        return Promise.reject(error);
+    },
+);

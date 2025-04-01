@@ -13,7 +13,7 @@ const apiKey = connect.define('apiKey', {
         type: DataTypes.UUID,
         allowNull: false,
         references: {
-            model: modelUser,
+            model: 'users',
             key: 'id',
         },
     },
@@ -27,20 +27,7 @@ const apiKey = connect.define('apiKey', {
     },
 });
 
-apiKey.associate = (models) => {
-    apiKey.belongsTo(models.User, {
-        foreignKey: 'userId',
-        as: 'user',
-    });
-};
-
-apiKey
-    .sync({ force: false })
-    .then(() => {
-        console.log('apikey table has been created.');
-    })
-    .catch((err) => {
-        console.error('Unable to create table:', err);
-    });
+modelUser.hasOne(apiKey, { foreignKey: 'userId' });
+apiKey.belongsTo(modelUser, { foreignKey: 'userId' });
 
 module.exports = apiKey;

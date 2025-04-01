@@ -1,8 +1,8 @@
 const { DataTypes } = require('sequelize');
-const { connect } = require('../config/index'); // Import cấu hình database
-const category = require('./category.model');
+const { connect } = require('../config/index');
+const Category = require('./category.model');
 
-const productComponent = connect.define(
+const ProductComponent = connect.define(
     'product_component',
     {
         id: {
@@ -17,6 +17,10 @@ const productComponent = connect.define(
         categoryId: {
             type: DataTypes.UUID,
             allowNull: false,
+            references: {
+                model: 'category',
+                key: 'id',
+            },
         },
         images: {
             type: DataTypes.TEXT,
@@ -59,19 +63,8 @@ const productComponent = connect.define(
     },
 );
 
-// Add association
-productComponent.belongsTo(category, {
-    foreignKey: 'categoryId',
-    as: 'category',
-});
+// Định nghĩa quan hệ
+Category.hasMany(ProductComponent, { foreignKey: 'categoryId' });
+ProductComponent.belongsTo(Category, { foreignKey: 'categoryId' });
 
-productComponent
-    .sync({ force: false })
-    .then(() => {
-        console.log('productComponent table has been created.');
-    })
-    .catch((err) => {
-        console.error('Unable to create table:', err);
-    });
-
-module.exports = productComponent;
+module.exports = ProductComponent;

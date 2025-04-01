@@ -2,6 +2,7 @@ const { BadRequestError } = require('../core/error.response');
 const { OK, Created } = require('../core/success.response');
 
 const modelProducts = require('../models/products.model');
+const modelCategory = require('../models/category.model');
 
 class controllerProducts {
     async createProduct(req, res) {
@@ -48,7 +49,7 @@ class controllerProducts {
             price,
             description,
             discount,
-            images: images.join(','),
+            images,
             categoryId: category,
             stock,
             cpu,
@@ -132,6 +133,49 @@ class controllerProducts {
         await product.destroy();
         new OK({
             message: 'Delete product successfully',
+            metadata: product,
+        }).send(res);
+    }
+
+    async getProductsByCategories(req, res) {
+        // Lấy tất cả categories
+        const categories = await modelCategory.findAll();
+
+        // Tạo một object để lưu kết quả
+        const result = await Promise.all(
+            categories.map(async (category) => {
+                const products = await modelProducts.findAll({
+                    where: {
+                        categoryId: category.id,
+                    },
+                });
+
+                return {
+                    category: {
+                        id: category.id,
+                        name: category.name,
+                    },
+                    products: products,
+                };
+            }),
+        );
+
+        new OK({
+            message: 'Get all products grouped by categories successfully',
+            metadata: result,
+        }).send(res);
+    }
+
+    async getProductById(req, res) {
+        const { id } = req.query;
+        console.log(id);
+        const product = await modelProducts.findOne({ where: { id } });
+
+        if (!product) {
+            throw new BadRequestError('Product not found');
+        }
+        new OK({
+            message: 'Get product by id successfully',
             metadata: product,
         }).send(res);
     }

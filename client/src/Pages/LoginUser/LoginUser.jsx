@@ -1,0 +1,89 @@
+import classNames from 'classnames/bind';
+import styles from './LoginUser.module.scss';
+import Header from '../../Components/Header/Header';
+import { Form, Input, Button, Row, Col, message } from 'antd';
+import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { Link, useNavigate } from 'react-router-dom';
+import { requestLogin } from '../../config/request';
+
+const cx = classNames.bind(styles);
+
+function LoginUser() {
+    const navigate = useNavigate();
+    const onFinish = async (values) => {
+        try {
+            await requestLogin(values);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+            navigate('/');
+            message.success('Đăng nhập thành công!');
+        } catch (error) {
+            message.error('Tài khoản hoặc mật khẩu không chính xác!');
+        }
+    };
+
+    return (
+        <div className={cx('wrapper')}>
+            <header>
+                <Header />
+            </header>
+            <div className={cx('inner')}>
+                <Form name="login-form" className={cx('login-form')} onFinish={onFinish}>
+                    <h2>Đăng nhập</h2>
+                    <Form.Item
+                        name="email"
+                        rules={[
+                            {
+                                required: true,
+                                message: 'Vui lòng nhập email!',
+                            },
+                            {
+                                type: 'email',
+                                message: 'Email không hợp lệ!',
+                            },
+                        ]}
+                    >
+                        <Input prefix={<UserOutlined />} placeholder="Email" size="large" />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="password"
+                        rules={[
+                            {
+                                required: true,
+                                message: 'Vui lòng nhập mật khẩu!',
+                            },
+                        ]}
+                    >
+                        <Input.Password prefix={<LockOutlined />} placeholder="Mật khẩu" size="large" />
+                    </Form.Item>
+
+                    <Form.Item>
+                        <Button type="primary" htmlType="submit" className={cx('login-button')} size="large" block>
+                            Đăng nhập
+                        </Button>
+                    </Form.Item>
+
+                    <div className={cx('form-footer')}>
+                        <Row justify="space-between" align="middle">
+                            <Col>
+                                <Link className={cx('forgot-password')}>Quên mật khẩu?</Link>
+                            </Col>
+                            <Col>
+                                <span className={cx('register-text')}>
+                                    Chưa có tài khoản?{' '}
+                                    <Link to="/register" className={cx('register-link')}>
+                                        Đăng ký ngay
+                                    </Link>
+                                </span>
+                            </Col>
+                        </Row>
+                    </div>
+                </Form>
+            </div>
+        </div>
+    );
+}
+
+export default LoginUser;

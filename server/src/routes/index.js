@@ -20,13 +20,18 @@ var upload = multer({ storage: storage });
 function routes(app) {
     app.post('/api/register', userRoutes);
     app.post('/api/login', userRoutes);
+    app.get('/api/auth', userRoutes);
+    app.get('/api/refresh-token', userRoutes);
+
+    app.get('/api/logout', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);
     app.get('/api/get-products', productRoutes);
     app.post('/api/update-product', productRoutes);
     app.delete('/api/delete-product', productRoutes);
-
+    app.get('/api/get-products-by-categories', productRoutes);
+    app.get('/api/get-product-by-id', productRoutes);
     //// category
     app.post('/api/create-category', categoryRoutes);
     app.get('/api/get-all-category', categoryRoutes);

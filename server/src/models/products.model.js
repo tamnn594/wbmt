@@ -1,8 +1,7 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
 
-const modelCategory = require('./category.model');
-const productComponent = require('./productComponent.model');
+const category = require('./category.model');
 
 const products = connect.define(
     'products',
@@ -17,7 +16,7 @@ const products = connect.define(
             allowNull: false,
             validate: {
                 notEmpty: true,
-                len: [2, 100],
+                len: [2, 500],
             },
         },
         price: {
@@ -53,10 +52,6 @@ const products = connect.define(
         categoryId: {
             type: DataTypes.UUID,
             allowNull: false,
-            references: {
-                model: modelCategory,
-                key: 'id',
-            },
         },
         stock: {
             type: DataTypes.INTEGER,
@@ -67,20 +62,12 @@ const products = connect.define(
             },
         },
         cpu: {
-            type: DataTypes.UUID,
+            type: DataTypes.STRING,
             allowNull: false,
-            references: {
-                model: 'product_component',
-                key: 'id',
-            },
         },
         main: {
             type: DataTypes.UUID,
             allowNull: false,
-            references: {
-                model: 'product_component',
-                key: 'id',
-            },
         },
         ram: {
             type: DataTypes.STRING,
@@ -112,28 +99,8 @@ const products = connect.define(
     },
 );
 
-products.belongsTo(modelCategory, {
-    foreignKey: 'categoryId',
-    as: 'category',
-});
-
-products.belongsTo(productComponent, {
-    foreignKey: 'cpu',
-    as: 'cpuComponent',
-});
-
-products.belongsTo(productComponent, {
-    foreignKey: 'main',
-    as: 'mainComponent',
-});
-
-products
-    .sync({ alter: true, force: false })
-    .then(() => {
-        console.log('Products table has been synchronized');
-    })
-    .catch((err) => {
-        console.error('Unable to synchronize table:', err);
-    });
+// Định nghĩa quan hệ
+category.hasMany(products, { foreignKey: 'categoryId' });
+products.belongsTo(category, { foreignKey: 'categoryId' });
 
 module.exports = products;
