@@ -75,6 +75,12 @@ function Header() {
                     </div>
                 ) : (
                     <div className={cx('user-menu')}>
+                        <div>
+                            <Link to="/cart" className={cx('cart-button')}>
+                                <ShoppingOutlined style={{ fontSize: '24px' }} />
+                                Giỏ hàng
+                            </Link>
+                        </div>
                         <Dropdown menu={{ items }} placement="bottomRight" arrow>
                             <div className={cx('user-avatar')}>
                                 {dataUser.avatar ? (
@@ -91,7 +97,7 @@ function Header() {
                                         }}
                                     />
                                 )}
-                                <span>{dataUser.name || 'Người dùng'}</span>
+                                <span>{dataUser.fullName || 'Người dùng'}</span>
                             </div>
                         </Dropdown>
                     </div>

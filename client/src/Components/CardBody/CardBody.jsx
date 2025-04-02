@@ -4,10 +4,26 @@ import styles from './CardBody.module.scss';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCartPlus } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
+import { requestAddToCart } from '../../config/request';
+
+import { message } from 'antd';
 
 const cx = classNames.bind(styles);
 
 function CardBody({ product }) {
+    const onAddToCart = async () => {
+        const data = {
+            productId: product.id,
+            quantity: 1,
+        };
+        try {
+            await requestAddToCart(data);
+            message.success('Thêm vào giỏ hàng thành công');
+        } catch (error) {
+            message.error(error.response.data.message);
+        }
+    };
+
     return (
         <div className={cx('wrapper')}>
             <Link to={`/products/${product.id}`}>
@@ -21,7 +37,7 @@ function CardBody({ product }) {
                         <p>{product.price.toLocaleString()}</p>
                     </div>
 
-                    <button>
+                    <button onClick={onAddToCart}>
                         <FontAwesomeIcon icon={faCartPlus} />
                     </button>
                 </div>

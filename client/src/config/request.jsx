@@ -108,6 +108,22 @@ export const requestLogout = async () => {
     return res.data;
 };
 
+//// cart
+export const requestAddToCart = async (data) => {
+    const res = await request.post('/api/add-to-cart', data);
+    return res.data;
+};
+
+export const requestDeleteCart = async (data) => {
+    const res = await request.post('/api/delete-cart', data);
+    return res.data;
+};
+
+export const requestGetCart = async () => {
+    const res = await request.get('/api/get-cart');
+    return res.data;
+};
+
 let isRefreshing = false;
 let failedRequestsQueue = [];
 
