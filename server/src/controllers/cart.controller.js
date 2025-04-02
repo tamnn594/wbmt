@@ -15,6 +15,11 @@ class controllerCart {
             throw new BadRequestError('Missing required fields');
         }
 
+        // Kiểm tra sản phẩm đã tồn tại trong giỏ hàng chưa
+        const existingCartItem = await modelCart.findOne({
+            where: { userId: id, productId },
+        });
+
         let product = await modelProduct.findOne({ where: { id: productId } });
         let isComponent = false;
 
@@ -27,22 +32,36 @@ class controllerCart {
             throw new BadRequestError('Không tìm thấy sản phẩm');
         }
 
-        if (product.stock < quantity) {
+        // Tính toán số lượng mới
+        const newQuantity = existingCartItem ? existingCartItem.quantity + quantity : quantity;
+
+        if (product.stock < newQuantity) {
             throw new BadRequestError('Số lượng trong kho không đủ');
         }
 
         let totalPrice = 0;
         if (!isComponent) {
             if (product.discount > 0) {
-                totalPrice = product.price * (1 - product.discount / 100) * quantity;
+                totalPrice = product.price * (1 - product.discount / 100) * newQuantity;
             } else {
-                totalPrice = product.price * quantity;
+                totalPrice = product.price * newQuantity;
             }
         } else {
-            totalPrice = product.price * quantity;
+            totalPrice = product.price * newQuantity;
         }
 
-        const cart = await modelCart.create({ userId: id, productId, quantity, totalPrice });
+        let cart;
+        if (existingCartItem) {
+            // Cập nhật số lượng và tổng giá nếu sản phẩm đã tồn tại
+            cart = await existingCartItem.update({
+                quantity: newQuantity,
+                totalPrice,
+            });
+        } else {
+            // Tạo mới nếu sản phẩm chưa có trong giỏ hàng
+            cart = await modelCart.create({ userId: id, productId, quantity: newQuantity, totalPrice });
+        }
+
         new Created({ message: 'Add to cart successfully', metadata: cart }).send(res);
     }
 
@@ -86,6 +105,27 @@ class controllerCart {
         await modelCart.destroy({ where: { id: cartId } });
 
         new OK({ message: 'Xoá sản phẩm thành công' }).send(res);
+    }
+
+    async updateInfoCart(req, res) {
+        const { id } = req.user;
+        const { fullName, address, phone } = req.body;
+
+        if (!id || !fullName || !address || !phone) {
+            throw new BadRequestError('Missing required fields');
+        }
+
+        const cart = await modelCart.findAll({ where: { userId: id } });
+
+        if (!cart) {
+            throw new BadRequestError('Không tìm thấy giỏ hàng');
+        }
+
+        cart.map(async (item) => {
+            await item.update({ fullName, address, phone });
+        });
+
+        new OK({ message: 'Cập nhật thông tin giỏ hàng thành công' }).send(res);
     }
 }
 

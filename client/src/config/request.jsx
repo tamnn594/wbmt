@@ -124,6 +124,17 @@ export const requestGetCart = async () => {
     return res.data;
 };
 
+export const requestUpdateInfoCart = async (data) => {
+    const res = await request.post('/api/update-info-cart', data);
+    return res.data;
+};
+
+//// payments
+export const requestPayment = async (data) => {
+    const res = await request.post('/api/payments', data);
+    return res.data;
+};
+
 let isRefreshing = false;
 let failedRequestsQueue = [];
 

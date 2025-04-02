@@ -4,7 +4,8 @@ import Header from '../../Components/Header/Header';
 import { Card, Table, Input, Form, Select, Button, Checkbox, Space, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useEffect, useMemo, useState } from 'react';
-import { requestDeleteCart, requestGetCart } from '../../config/request';
+import { requestDeleteCart, requestGetCart, requestPayment, requestUpdateInfoCart } from '../../config/request';
+import { useStore } from '../../hooks/useStore';
 
 const cx = classNames.bind(styles);
 
@@ -87,6 +88,53 @@ function Cart() {
         },
     ];
 
+    const [fullName, setFullName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [address, setAddress] = useState('');
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const data = {
+                fullName,
+                phone,
+                address,
+            };
+            await requestUpdateInfoCart(data);
+        };
+        const timeoutId = setTimeout(() => {
+            fetchData();
+        }, 1000);
+        return () => clearTimeout(timeoutId);
+    }, [fullName, phone, address]);
+
+    const { dataUser } = useStore();
+
+    useEffect(() => {
+        setFullName(dataUser.fullName);
+        setPhone(dataUser.phone);
+        setAddress(dataUser.address);
+    }, [dataUser]);
+
+    const handlePayment = async (typePayment) => {
+        try {
+            const data = {
+                typePayment,
+            };
+            if (typePayment === 'COD') {
+                const res = await requestPayment(data);
+                console.log(res);
+            }
+            if (typePayment === 'MOMO') {
+                const res = await requestPayment(data);
+                window.open(res.metadata.payUrl, '_blank');
+            }
+            if (typePayment === 'VNPAY') {
+                const res = await requestPayment(data);
+                window.open(res.metadata, '_blank');
+            }
+        } catch (error) {}
+    };
+
     return (
         <div className={cx('wrapper')}>
             <header>
@@ -101,22 +149,14 @@ function Cart() {
                         <Card title="THÔNG TIN NGƯỜI MUA" style={{ marginBottom: 16 }}>
                             <Form layout="vertical">
                                 <Form.Item label="Họ tên" required>
-                                    <Input />
+                                    <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
                                 </Form.Item>
                                 <Form.Item label="SĐT" required>
-                                    <Input />
+                                    <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
                                 </Form.Item>
-                                <Form.Item label="Email" required>
-                                    <Input />
-                                </Form.Item>
+
                                 <Form.Item label="Địa chỉ" required>
-                                    <Input.TextArea />
-                                </Form.Item>
-                                <Form.Item label="Tỉnh/Thành phố" required>
-                                    <Select placeholder="Chọn Tỉnh/Thành phố" />
-                                </Form.Item>
-                                <Form.Item label="Quận/Huyện" required>
-                                    <Select placeholder="Chọn Quận/Huyện" />
+                                    <Input.TextArea value={address} onChange={(e) => setAddress(e.target.value)} />
                                 </Form.Item>
                                 <Form.Item label="Ghi chú">
                                     <Input.TextArea />
@@ -136,13 +176,13 @@ function Cart() {
                                 <Checkbox>Tôi đã đọc và đồng ý với các Điều kiện giao dịch chung của website</Checkbox>
 
                                 <Space direction="vertical" style={{ width: '100%' }}>
-                                    <Button type="primary" block>
+                                    <Button onClick={() => handlePayment('COD')} type="primary" block>
                                         Thanh toán khi nhận hàng
                                     </Button>
-                                    <Button type="default" block>
+                                    <Button onClick={() => handlePayment('MOMO')} type="default" block>
                                         Thanh toán qua MOMO
                                     </Button>
-                                    <Button type="primary" block>
+                                    <Button onClick={() => handlePayment('VNPAY')} type="primary" block>
                                         Thanh toán qua VNPAY
                                     </Button>
                                 </Space>

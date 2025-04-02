@@ -3,6 +3,7 @@ const productRoutes = require('./products.routes');
 const categoryRoutes = require('./category.routes');
 const productComponentRoutes = require('./productComponent.routes');
 const cartRoutes = require('./cart.routes');
+const paymentsRoutes = require('./payments.routes');
 
 const multer = require('multer');
 const path = require('path');
@@ -46,6 +47,11 @@ function routes(app) {
     app.post('/api/add-to-cart', cartRoutes);
     app.get('/api/get-cart', cartRoutes);
     app.post('/api/delete-cart', cartRoutes);
+    app.post('/api/update-info-cart', cartRoutes);
+    ///// payments
+    app.post('/api/payments', paymentsRoutes);
+    app.get('/api/check-payment-momo', paymentsRoutes);
+    app.get('/api/check-payment-vnpay', paymentsRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;
