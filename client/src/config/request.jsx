@@ -75,6 +75,14 @@ export const requestGetProductWatch = async () => {
     return res.data;
 };
 
+export const requestGetProductCategory = async (params) => {
+    const res = await request.get('/api/get-product-by-id-category', {
+        params,
+    });
+
+    return res.data;
+};
+
 ///// product component
 
 export const requestCreateProductComponent = async (data) => {

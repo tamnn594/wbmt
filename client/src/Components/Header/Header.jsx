@@ -110,10 +110,12 @@ function Header() {
             </div>
             <div className={cx('category-list')}>
                 {category.map((item) => (
-                    <div className={cx('category-item')} key={item.id}>
-                        <img src={item.image} alt="" />
-                        <span>{item.name}</span>
-                    </div>
+                    <Link to={`/category/${item.id}`}>
+                        <div className={cx('category-item')} key={item.id}>
+                            <img src={item.image} alt="" />
+                            <span>{item.name}</span>
+                        </div>
+                    </Link>
                 ))}
             </div>
         </div>

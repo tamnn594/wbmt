@@ -40,6 +40,7 @@ function routes(app) {
     app.post('/api/delete-cart-build-pc', productRoutes);
     app.post('/api/create-product-watch', productRoutes);
     app.get('/api/get-product-watch', productRoutes);
+    app.get('/api/get-product-by-id-category', productRoutes);
     //// category
     app.post('/api/create-category', categoryRoutes);
     app.get('/api/get-all-category', categoryRoutes);

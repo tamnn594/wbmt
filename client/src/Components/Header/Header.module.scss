@@ -19,7 +19,9 @@
     display: flex;
     justify-content: space-between;
     padding: 10px;
-
+    a {
+        text-decoration: none;
+    }
     img {
         width: 30px;
         height: 30px;

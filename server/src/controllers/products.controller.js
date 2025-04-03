@@ -1,5 +1,6 @@
 const { BadRequestError } = require('../core/error.response');
 const { OK, Created } = require('../core/success.response');
+const { Op } = require('sequelize');
 
 const modelProducts = require('../models/products.model');
 const modelCategory = require('../models/category.model');
@@ -304,6 +305,61 @@ class controllerProducts {
         new OK({
             message: 'Get product watch successfully',
             metadata: data,
+        }).send(res);
+    }
+
+    async getProductByIdCategory(req, res) {
+        const { id, search, minPrice, maxPrice, sort } = req.query;
+
+        let whereClause = { categoryId: id };
+        let order = [];
+
+        // Thêm điều kiện tìm kiếm theo tên
+        if (search) {
+            whereClause.name = {
+                [Op.like]: `%${search}%`,
+            };
+        }
+
+        // Thêm điều kiện lọc theo giá
+        if (minPrice || maxPrice) {
+            whereClause.price = {};
+            if (minPrice) whereClause.price[Op.gte] = minPrice;
+            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
+        }
+
+        // Xử lý sắp xếp
+        switch (sort) {
+            case 'price-asc':
+                order.push(['price', 'ASC']);
+                break;
+            case 'price-desc':
+                order.push(['price', 'DESC']);
+                break;
+            case 'discount':
+                order.push(['discount', 'DESC']);
+                break;
+            default: // newest
+                order.push(['createdAt', 'DESC']);
+        }
+
+        const products = await modelProducts.findAll({
+            where: whereClause,
+            order,
+        });
+
+        // Sắp xếp lại theo giá sau giảm giá nếu cần
+        if (sort === 'price-asc' || sort === 'price-desc') {
+            products.sort((a, b) => {
+                const priceA = a.price * (1 - a.discount / 100);
+                const priceB = b.price * (1 - b.discount / 100);
+                return sort === 'price-asc' ? priceA - priceB : priceB - priceA;
+            });
+        }
+
+        new OK({
+            message: 'Get product by id category successfully',
+            metadata: products,
         }).send(res);
     }
 }

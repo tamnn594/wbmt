@@ -26,4 +26,6 @@ router.post('/api/create-product-watch', authUser, asyncHandler(controllerProduc
 
 router.get('/api/get-product-watch', authUser, asyncHandler(controllerProducts.getProductWatch));
 
+router.get('/api/get-product-by-id-category', asyncHandler(controllerProducts.getProductByIdCategory));
+
 module.exports = router;
