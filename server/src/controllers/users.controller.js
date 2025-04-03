@@ -262,6 +262,11 @@ class controllerUser {
             throw error;
         }
     }
+
+    async getUsers(req, res) {
+        const users = await modelUser.findAll();
+        new OK({ message: 'Lấy danh sách người dùng thành công', metadata: users }).send(res);
+    }
 }
 
 module.exports = new controllerUser();

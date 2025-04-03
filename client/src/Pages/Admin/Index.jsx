@@ -16,6 +16,7 @@ import ManagerProduct from './Components/ManagerProducts/ManagerProduct';
 import DashBoard from './Components/DashBoard/DashBoard';
 import ManagerCategory from './Components/ManagerCategory/ManagerCategory';
 import ManagerOrder from './Components/ManagerOrder/ManagerOrder';
+import ManagerUser from './Components/ManagerUser/ManagerUser';
 
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
@@ -46,6 +47,11 @@ function Admin() {
             icon: <ShoppingOutlined />,
             label: 'Quản lý đơn hàng',
         },
+        {
+            key: 'users',
+            icon: <UserOutlined />,
+            label: 'Quản lý người dùng',
+        },
     ];
 
     const userMenuItems = [
@@ -72,6 +78,8 @@ function Admin() {
                 return <ManagerCategory />;
             case 'order':
                 return <ManagerOrder />;
+            case 'users':
+                return <ManagerUser />;
             default:
                 return <DashBoard />;
         }

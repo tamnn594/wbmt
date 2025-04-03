@@ -5,6 +5,7 @@ const port = 3000;
 const { connectDB } = require('./config/index');
 const routes = require('./routes/index');
 const syncDatabase = require('./models/sync');
+const { askQuestion } = require('./utils/Chatbot');
 
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -29,6 +30,12 @@ app.use((err, req, res, next) => {
         success: false,
         message: err.message || 'Lỗi server',
     });
+});
+
+app.post('/chat', async (req, res) => {
+    const { question } = req.body;
+    const data = await askQuestion(question);
+    return res.status(200).json(data);
 });
 
 app.listen(port, () => {

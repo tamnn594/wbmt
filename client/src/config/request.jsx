@@ -19,8 +19,18 @@ export const requestDeleteCategory = async (id) => {
     return res.data;
 };
 
+export const requestChatbot = async (data) => {
+    const res = await request.post('/api/chat', data);
+    return res.data;
+};
+
 export const requestUpdateCategory = async (data) => {
     const res = await request.post(`/api/update-category`, data);
+    return res.data;
+};
+
+export const requestGetUsers = async () => {
+    const res = await request.get('/api/get-users');
     return res.data;
 };
 

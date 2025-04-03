@@ -1,6 +1,7 @@
 import './App.css';
 import Header from './Components/Header/Header';
 import HomePage from './Components/HomePage/HomePage';
+import Chatbot from './utils/Chatbot/Chatbot';
 
 function App() {
     return (
@@ -12,6 +13,8 @@ function App() {
             <main className="main">
                 <HomePage />
             </main>
+
+            <Chatbot />
         </div>
     );
 }

@@ -26,6 +26,7 @@ function routes(app) {
     app.get('/api/logout', userRoutes);
     app.post('/api/update-info-user', userRoutes);
     app.get('/api/dashboard', userRoutes);
+    app.get('/api/get-users', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);
