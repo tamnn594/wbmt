@@ -35,14 +35,14 @@ class controllerCart {
         // Tính toán số lượng mới
         const newQuantity = existingCartItem ? existingCartItem.quantity + quantity : quantity;
 
-        if (product.stock < newQuantity) {
+        if (product?.stock < newQuantity) {
             throw new BadRequestError('Số lượng trong kho không đủ');
         }
 
         let totalPrice = 0;
         if (!isComponent) {
-            if (product.discount > 0) {
-                totalPrice = product.price * (1 - product.discount / 100) * newQuantity;
+            if (product?.discount > 0) {
+                totalPrice = product.price * (1 - product?.discount / 100) * newQuantity;
             } else {
                 totalPrice = product.price * newQuantity;
             }
@@ -73,11 +73,24 @@ class controllerCart {
 
         const data = await Promise.all(
             cart.map(async (item) => {
-                const product = await modelProduct.findOne({
+                let product = await modelProduct.findOne({
                     where: { id: item.productId },
                 });
 
-                const finalPrice = product.discount > 0 ? product.price * (1 - product.discount / 100) : product.price;
+                let isComponent = false;
+                if (!product) {
+                    product = await modelProductComponent.findOne({
+                        where: { id: item.productId },
+                    });
+                    isComponent = true;
+                }
+
+                if (!product) {
+                    throw new BadRequestError('Không tìm thấy sản phẩm');
+                }
+
+                const finalPrice =
+                    !isComponent && product.discount > 0 ? product.price * (1 - product.discount / 100) : product.price;
 
                 return {
                     id: item.id,
@@ -86,6 +99,7 @@ class controllerCart {
                     product: {
                         ...product.dataValues,
                         price: finalPrice,
+                        isComponent,
                     },
                 };
             }),

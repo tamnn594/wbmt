@@ -135,6 +135,37 @@ export const requestPayment = async (data) => {
     return res.data;
 };
 
+///// build pc
+export const requestFindProductComponent = async (componentType) => {
+    const res = await request.get('/api/find-product-component', { params: { componentType } });
+    return res.data;
+};
+
+export const requestAddToCartBuildPc = async (data) => {
+    const res = await request.post('/api/add-to-cart-build-pc', data);
+    return res.data;
+};
+
+export const requestDeleteCartBuildPc = async (data) => {
+    const res = await request.post('/api/delete-cart-build-pc', data);
+    return res.data;
+};
+
+export const requestUpdateQuantityCartBuildPc = async (data) => {
+    const res = await request.post('/api/update-quantity-cart-build-pc', data);
+    return res.data;
+};
+
+export const requestGetCartBuildPc = async () => {
+    const res = await request.get('/api/get-cart-build-pc');
+    return res.data;
+};
+
+export const requestAddToCartBuildPcToCart = async (data) => {
+    const res = await request.post('/api/add-to-cart-build-pc-to-cart', data);
+    return res.data;
+};
+
 let isRefreshing = false;
 let failedRequestsQueue = [];
 

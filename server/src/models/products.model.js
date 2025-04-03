@@ -98,9 +98,4 @@ const products = connect.define(
         timestamps: true, // Adds createdAt and updatedAt
     },
 );
-
-// Định nghĩa quan hệ
-category.hasMany(products, { foreignKey: 'categoryId' });
-products.belongsTo(category, { foreignKey: 'categoryId' });
-
 module.exports = products;

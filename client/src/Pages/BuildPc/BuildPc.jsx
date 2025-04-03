@@ -1,0 +1,281 @@
+import { Button, Card, Row, Col, Typography, Modal, Table, Image, Tag, InputNumber } from 'antd';
+import { useState, useEffect } from 'react';
+import classNames from 'classnames/bind';
+import styles from './BuildPc.module.scss';
+import Header from '../../Components/Header/Header';
+import { DeleteOutlined } from '@ant-design/icons';
+import {
+    requestAddToCartBuildPc,
+    requestFindProductComponent,
+    requestGetCartBuildPc,
+    requestDeleteCartBuildPc,
+    requestUpdateQuantityCartBuildPc,
+    requestAddToCartBuildPcToCart,
+} from '../../config/request';
+
+const cx = classNames.bind(styles);
+const { Title } = Typography;
+
+function BuildPc() {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [currentComponent, setCurrentComponent] = useState(null);
+    const [selectedComponents, setSelectedComponents] = useState({});
+    const [quantities, setQuantities] = useState({});
+    const [componentProducts, setComponentProducts] = useState([]);
+
+    const [totalPrice, setTotalPrice] = useState(0);
+
+    const fetchData = async () => {
+        const res = await requestGetCartBuildPc();
+
+        setTotalPrice(res.metadata.reduce((total, item) => total + item.totalPrice, 0));
+
+        // Tạo object mới từ data cart để map theo componentType
+        const componentMap = {};
+        res.metadata.forEach((item) => {
+            componentMap[item.componentType] = {
+                ...item.product,
+                quantity: item.quantity,
+            };
+        });
+        setSelectedComponents(componentMap);
+
+        // Set quantities
+        const quantityMap = {};
+        res.metadata.forEach((item) => {
+            quantityMap[item.componentType] = item.quantity;
+        });
+        setQuantities(quantityMap);
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    useEffect(() => {
+        if (currentComponent) {
+            fetchComponentProducts(currentComponent.type);
+        }
+    }, [currentComponent]);
+
+    const fetchComponentProducts = async (componentType) => {
+        try {
+            const response = await requestFindProductComponent(componentType);
+            setComponentProducts(response.metadata);
+        } catch (error) {
+            console.error('Error fetching products:', error);
+        }
+    };
+
+    const columns = [
+        {
+            title: 'Hình ảnh',
+            dataIndex: 'images',
+            key: 'images',
+            width: 100,
+            render: (images) => <img src={images?.split(',')[0]} width={100} />,
+        },
+        {
+            title: 'Tên sản phẩm',
+            dataIndex: 'name',
+            key: 'name',
+        },
+
+        {
+            title: 'Giá',
+            dataIndex: 'price',
+            key: 'price',
+        },
+        {
+            title: 'Thao tác',
+            key: 'action',
+            render: (_, record) => (
+                <Button type="primary" onClick={() => handleSelectProduct(record)}>
+                    Chọn
+                </Button>
+            ),
+        },
+    ];
+
+    const pcComponents = [
+        { id: 1, name: 'CPU', buttonText: 'Chọn CPU', type: 'cpu' },
+        { id: 2, name: 'Mainboard', buttonText: 'Chọn Mainboard', type: 'mainboard' },
+        { id: 3, name: 'RAM', buttonText: 'Chọn RAM', type: 'ram' },
+        { id: 4, name: 'HDD', buttonText: 'Chọn HDD', type: 'hdd' },
+        { id: 5, name: 'SSD', buttonText: 'Chọn SSD', type: 'ssd' },
+        { id: 6, name: 'VGA', buttonText: 'Chọn VGA', type: 'vga' },
+        { id: 7, name: 'Nguồn', buttonText: 'Chọn Nguồn', type: 'power' },
+        { id: 8, name: 'Tản nhiệt', buttonText: 'Chọn Tản nhiệt', type: 'cooler' },
+        { id: 9, name: 'Vỏ Case', buttonText: 'Chọn Vỏ Case', type: 'case' },
+        { id: 10, name: 'Màn Hình', buttonText: 'Chọn Màn Hình', type: 'monitor' },
+        { id: 11, name: 'Bàn Phím', buttonText: 'Chọn Bàn Phím', type: 'keyboard' },
+        { id: 12, name: 'Chuột', buttonText: 'Chọn Chuột', type: 'mouse' },
+        { id: 13, name: 'Tai Nghe', buttonText: 'Chọn Tai Nghe', type: 'headphone' },
+    ];
+
+    const handleOpenModal = (component) => {
+        setCurrentComponent(component);
+        setIsModalOpen(true);
+    };
+
+    const handleSelectProduct = async (product) => {
+        setSelectedComponents(product);
+        const data = {
+            productId: product.id,
+            quantity: 1,
+        };
+        await requestAddToCartBuildPc(data);
+        await fetchData();
+        setIsModalOpen(false);
+    };
+
+    const handleDelete = async (productId) => {
+        try {
+            // Gọi API xóa với productId
+            const data = {
+                productId,
+            };
+            await requestDeleteCartBuildPc(data);
+            // Sau khi xóa thành công, cập nhật lại state
+
+            await fetchData();
+        } catch (error) {
+            console.error('Error deleting component:', error);
+        }
+    };
+
+    const handleQuantityChange = async (productId, value) => {
+        const data = {
+            productId,
+            quantity: value,
+        };
+        await requestUpdateQuantityCartBuildPc(data);
+        await fetchData();
+    };
+
+    const handleAddToCart = async () => {
+        const res = await requestAddToCartBuildPcToCart();
+        console.log(res);
+    };
+
+    return (
+        <div className={cx('wrapper')}>
+            <header>
+                <Header />
+            </header>
+
+            <main className={cx('main')}>
+                <Card>
+                    <Row justify="space-between" align="middle" className={cx('header')}>
+                        <Title level={4}>XÂY DỰNG MÁY TÍNH</Title>
+                        <Button type="primary">LÀM MỚI</Button>
+                    </Row>
+
+                    <div className={cx('description')}>
+                        Vui lòng chọn linh kiện bạn cần để xây dựng cấu hình máy tính riêng cho bạn
+                    </div>
+
+                    <div className={cx('components-list')}>
+                        {pcComponents.map((component) => (
+                            <Row key={component.id} className={cx('component-row')} align="middle">
+                                <Col span={4}>
+                                    {component.id}. {component.name}
+                                </Col>
+                                <Col span={16}>
+                                    {selectedComponents[component.type] ? (
+                                        <Row align="middle" className={cx('selected-product')}>
+                                            <Col span={4}>
+                                                <Image
+                                                    src={selectedComponents[component.type].images?.split(',')[0]}
+                                                    width={80}
+                                                />
+                                            </Col>
+                                            <Col span={20}>
+                                                <div className={cx('product-info')}>
+                                                    <div className={cx('product-name')}>
+                                                        {selectedComponents[component.type].name}
+                                                    </div>
+                                                    <div className={cx('product-name')}>
+                                                        {selectedComponents[component.type].price.toLocaleString()} VNĐ
+                                                    </div>
+                                                    <div className={cx('stock-status')}>
+                                                        Kho hàng:{' '}
+                                                        {selectedComponents[component.type].stock > 0
+                                                            ? 'Còn hàng'
+                                                            : 'Hết hàng'}
+                                                    </div>
+                                                </div>
+                                            </Col>
+                                        </Row>
+                                    ) : null}
+                                </Col>
+                                <Col span={4} className={cx('actions')}>
+                                    {selectedComponents[component.type] ? (
+                                        <Row gutter={8}>
+                                            <Col>
+                                                <InputNumber
+                                                    min={1}
+                                                    value={quantities[component.type] || 1}
+                                                    onChange={(value) =>
+                                                        handleQuantityChange(
+                                                            selectedComponents[component.type].id,
+                                                            value,
+                                                        )
+                                                    }
+                                                />
+                                            </Col>
+                                            <Col>
+                                                <Button
+                                                    type="link"
+                                                    danger
+                                                    onClick={() =>
+                                                        handleDelete(
+                                                            selectedComponents[component.type].id,
+                                                            component.type,
+                                                        )
+                                                    }
+                                                >
+                                                    <DeleteOutlined />
+                                                </Button>
+                                            </Col>
+                                        </Row>
+                                    ) : (
+                                        <Button type="primary" onClick={() => handleOpenModal(component)}>
+                                            {component.buttonText}
+                                        </Button>
+                                    )}
+                                </Col>
+                            </Row>
+                        ))}
+                    </div>
+
+                    <Row justify="end" className={cx('total-price')}>
+                        <Typography.Text className={cx('total-text')}>
+                            Chi phí dự tính: {totalPrice.toLocaleString()} đ
+                        </Typography.Text>
+                    </Row>
+
+                    <Row justify="end" gutter={16} className={cx('action-buttons')}>
+                        <Col>
+                            <Button onClick={handleAddToCart} type="primary">
+                                THÊM VÀO GIỎ HÀNG
+                            </Button>
+                        </Col>
+                    </Row>
+                </Card>
+
+                <Modal
+                    title={`Chọn ${currentComponent?.name}`}
+                    open={isModalOpen}
+                    onCancel={() => setIsModalOpen(false)}
+                    width={1000}
+                    footer={null}
+                >
+                    <Table columns={columns} dataSource={componentProducts} pagination={false} />
+                </Modal>
+            </main>
+        </div>
+    );
+}
+
+export default BuildPc;

@@ -1,5 +1,6 @@
 import App from '../App';
 import Admin from '../Pages/Admin/Index';
+import BuildPc from '../Pages/BuildPc/BuildPc';
 import Cart from '../Pages/Cart/Cart';
 import DetailProduct from '../Pages/DetailProduct/DetailProduct';
 import ForgotPassword from '../Pages/ForgotPassword/ForgotPassword';
@@ -12,5 +13,6 @@ export const publicRoutes = [
     { path: '/register', component: <RegisterUser /> },
     { path: '/forgot-password', component: <ForgotPassword /> },
     { path: '/products/:id', component: <DetailProduct /> },
+    { path: '/buildpc', component: <BuildPc /> },
     { path: '/cart', component: <Cart /> },
 ];

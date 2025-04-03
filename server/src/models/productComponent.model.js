@@ -1,6 +1,5 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
-const Category = require('./category.model');
 
 const ProductComponent = connect.define(
     'product_component',
@@ -17,10 +16,6 @@ const ProductComponent = connect.define(
         categoryId: {
             type: DataTypes.UUID,
             allowNull: false,
-            references: {
-                model: 'category',
-                key: 'id',
-            },
         },
         images: {
             type: DataTypes.TEXT,
@@ -62,9 +57,5 @@ const ProductComponent = connect.define(
         freezeTableName: true,
     },
 );
-
-// Định nghĩa quan hệ
-Category.hasMany(ProductComponent, { foreignKey: 'categoryId' });
-ProductComponent.belongsTo(Category, { foreignKey: 'categoryId' });
 
 module.exports = ProductComponent;

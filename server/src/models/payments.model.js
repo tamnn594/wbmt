@@ -1,9 +1,6 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
 
-const cart = require('./cart.model');
-const user = require('./users.model');
-
 const payments = connect.define(
     'payments',
     {
@@ -19,18 +16,10 @@ const payments = connect.define(
         userId: {
             type: DataTypes.UUID,
             allowNull: false,
-            references: {
-                model: 'users',
-                key: 'id',
-            },
         },
         productId: {
             type: DataTypes.UUID,
             allowNull: false,
-            references: {
-                model: 'products',
-                key: 'id',
-            },
         },
         quantity: {
             type: DataTypes.INTEGER,
@@ -65,11 +54,4 @@ const payments = connect.define(
         freezeTableName: true,
     },
 );
-
-payments.belongsTo(cart, { foreignKey: 'productId' });
-cart.hasMany(payments, { foreignKey: 'productId' });
-
-cart.belongsTo(user, { foreignKey: 'userId' });
-user.hasMany(cart, { foreignKey: 'userId' });
-
 module.exports = payments;

@@ -42,7 +42,13 @@ function routes(app) {
 
     //// product component
     app.post('/api/create-product-component', productComponentRoutes);
+    app.post('/api/add-to-cart-build-pc', productComponentRoutes);
+    app.get('/api/find-product-component', productComponentRoutes);
 
+    app.get('/api/get-cart-build-pc', productComponentRoutes);
+    app.post('/api/delete-cart-build-pc', productComponentRoutes);
+    app.post('/api/update-quantity-cart-build-pc', productComponentRoutes);
+    app.post('/api/add-to-cart-build-pc-to-cart', productComponentRoutes);
     //// cart
     app.post('/api/add-to-cart', cartRoutes);
     app.get('/api/get-cart', cartRoutes);
