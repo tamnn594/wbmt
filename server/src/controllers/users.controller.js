@@ -36,7 +36,12 @@ class controllerUser {
 
         await dataUser.save();
         await createApiKey(dataUser.id);
-        const token = await createToken({ id: dataUser.id, isAdmin: dataUser.isAdmin });
+        const token = await createToken({
+            id: dataUser.id,
+            isAdmin: dataUser.isAdmin,
+            address: dataUser.address,
+            phone: dataUser.phone,
+        });
         const refreshToken = await createRefreshToken({ id: dataUser.id });
         res.cookie('token', token, {
             httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
@@ -115,6 +120,9 @@ class controllerUser {
             fullName: findUser.fullName,
             email: findUser.email,
             isAdmin: findUser.isAdmin,
+
+            address: findUser.address,
+            phone: findUser.phone,
             // Thêm các trường khác nếu cần
         };
 
@@ -155,6 +163,24 @@ class controllerUser {
         res.clearCookie('logged');
 
         new OK({ message: 'Đăng xuất thành công' }).send(res);
+    }
+
+    async updateInfoUser(req, res) {
+        const { id } = req.user;
+        const { fullName, address, phone, email } = req.body;
+
+        const user = await modelUser.findOne({ where: { id } });
+
+        if (!user) {
+            throw new BadRequestError('Không tìm thấy tài khoản');
+        }
+        const findEmail = await modelUser.findOne({ where: { email } });
+        if (findEmail) {
+            throw new BadRequestError('Email đã tồn tại');
+        }
+        await user.update({ fullName, address, phone, email });
+
+        new OK({ message: 'Cập nhật thông tin tài khoản thành cong' }).send(res);
     }
 }
 

@@ -4,6 +4,8 @@ const modelCart = require('../models/cart.model');
 const { BadRequestError } = require('../core/error.response');
 const { OK, Created } = require('../core/success.response');
 
+const modelProducts = require('../models/products.model');
+
 const axios = require('axios');
 const crypto = require('crypto');
 
@@ -29,7 +31,6 @@ class controllerPayments {
         if (typePayment === 'COD') {
             const dataCart = await modelCart.findAll({
                 where: { userId: id },
-                include: ['product'], // Include product details
             });
 
             // Generate one payment ID for all items
@@ -198,6 +199,106 @@ class controllerPayments {
             await modelCart.destroy({ where: { userId: idCart } });
             return res.redirect(`http://localhost:5173/payment/${singlePaymentId}`);
         }
+    }
+
+    async getPayments(req, res) {
+        const { id } = req.user;
+        const payments = await modelPayments.findAll({ where: { userId: id } });
+
+        // Tạo map để gom nhóm theo idPayment
+        const paymentGroups = new Map();
+
+        // Gom nhóm payments theo idPayment
+        for (const payment of payments) {
+            const product = await modelProducts.findOne({ where: { id: payment.productId } });
+
+            if (!paymentGroups.has(payment.idPayment)) {
+                paymentGroups.set(payment.idPayment, {
+                    orderId: payment.idPayment,
+                    orderDate: payment.createdAt,
+                    totalAmount: payment.totalPrice,
+                    status: payment.status,
+                    typePayment: payment.typePayment,
+                    products: [],
+                });
+            }
+
+            const group = paymentGroups.get(payment.idPayment);
+            group.products.push({
+                id: payment.id,
+                quantity: payment.quantity,
+                product: product,
+                images: product.images,
+            });
+        }
+
+        // Chuyển Map thành array để trả về
+        const data = Array.from(paymentGroups.values());
+
+        new OK({
+            message: 'Get payments successfully',
+            metadata: data,
+        }).send(res);
+    }
+
+    async cancelOrder(req, res) {
+        const { id } = req.user;
+        const { orderId } = req.body;
+        const payment = await modelPayments.findAll({ where: { userId: id, idPayment: orderId } });
+        payment.map(async (item) => {
+            item.status = 'canceled';
+            await item.save();
+        });
+        new OK({ message: 'Hủy đơn hàng thành công' }).send(res);
+    }
+
+    async getProductByIdPayment(req, res) {
+        const { id } = req.user;
+        const { idPayment } = req.query;
+
+        // Lấy thông tin payment bao gồm cả thông tin giao hàng
+        const payments = await modelPayments.findAll({
+            where: { userId: id, idPayment },
+        });
+
+        if (!payments.length) {
+            throw new BadRequestError('Không tìm thấy đơn hàng');
+        }
+
+        // Lấy thông tin chung của đơn hàng từ payment đầu tiên
+        const orderInfo = {
+            fullName: payments[0].fullName,
+            phone: payments[0].phone,
+            address: payments[0].address,
+            typePayment: payments[0].typePayment,
+            totalPrice: payments[0].totalPrice,
+            status: payments[0].status,
+            createdAt: payments[0].createdAt,
+            products: [],
+        };
+
+        // Lấy thông tin chi tiết từng sản phẩm
+        const productDetails = await Promise.all(
+            payments.map(async (payment) => {
+                const product = await modelProducts.findOne({
+                    where: { id: payment.productId },
+                });
+                return {
+                    productId: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: payment.quantity,
+                    images: product.images,
+                };
+            }),
+        );
+
+        orderInfo.products = productDetails;
+
+        new OK({
+            message: 'Get order details successfully',
+            metadata: orderInfo,
+        }).send(res);
     }
 }
 

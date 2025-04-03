@@ -8,6 +8,12 @@
     flex-direction: column;
 }
 
+.cart-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .category-list {
     width: 90%;
     display: flex;

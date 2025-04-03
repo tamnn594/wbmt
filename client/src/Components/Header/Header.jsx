@@ -7,7 +7,7 @@ import { requestGetCategory, requestLogout } from '../../config/request';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../../hooks/useStore';
 import { Avatar, Dropdown } from 'antd';
-import { UserOutlined, ShoppingOutlined, LogoutOutlined } from '@ant-design/icons';
+import { UserOutlined, ShoppingOutlined, LogoutOutlined, WindowsOutlined } from '@ant-design/icons';
 
 const cx = classNames.bind(styles);
 
@@ -75,7 +75,12 @@ function Header() {
                     </div>
                 ) : (
                     <div className={cx('user-menu')}>
-                        <div>
+                        <div className={cx('cart-menu')}>
+                            <Link to="/buildpc" className={cx('cart-button')}>
+                                <WindowsOutlined style={{ fontSize: '24px' }} />
+                                Xây dựng cấu hình
+                            </Link>
+
                             <Link to="/cart" className={cx('cart-button')}>
                                 <ShoppingOutlined style={{ fontSize: '24px' }} />
                                 Giỏ hàng

@@ -3,7 +3,7 @@ import classNames from 'classnames/bind';
 import Header from '../../Components/Header/Header';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { requestGetProductById } from '../../config/request';
+import { requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
 
 const cx = classNames.bind(styles);
 
@@ -63,6 +63,16 @@ function DetailProduct() {
         }
     };
 
+    useEffect(() => {
+        const fetchData = async () => {
+            const data = {
+                productId: id,
+            };
+            await requestCreateUserWatchProduct(data);
+        };
+        fetchData();
+    }, []);
+
     return (
         <div className={cx('wrapper')}>
             <Header />
@@ -101,19 +111,21 @@ function DetailProduct() {
                         <span>Bảo hành: {product.warranty}</span>
                     </div>
 
-                    <div className={cx('specifications')}>
-                        <h3>Mô tả sản phẩm</h3>
-                        <ul>
-                            <li>CPU: {products.cpu}</li>
-                            <li>Mainboard: {products.main}</li>
-                            <li>RAM: {products.ram}</li>
-                            <li>SSD: {products.storage}</li>
-                            <li>GPU: {products.gpu}</li>
-                            <li>Case: {products.caseComputer}</li>
-                            <li>PSU: {products.power}</li>
-                            <li>Tản nhiệt: {products.coolers}</li>
-                        </ul>
-                    </div>
+                    {products.componentType === 'pc' && (
+                        <div className={cx('specifications')}>
+                            <h3>Mô tả sản phẩm</h3>
+                            <ul>
+                                <li>CPU: {products.cpu}</li>
+                                <li>Mainboard: {products.main}</li>
+                                <li>RAM: {products.ram}</li>
+                                <li>SSD: {products.storage}</li>
+                                <li>GPU: {products.gpu}</li>
+                                <li>Case: {products.caseComputer}</li>
+                                <li>PSU: {products.power}</li>
+                                <li>Tản nhiệt: {products.coolers}</li>
+                            </ul>
+                        </div>
+                    )}
 
                     <div className={cx('quantity-section')}>
                         <span>Số lượng:</span>

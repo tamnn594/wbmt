@@ -4,6 +4,7 @@ const { OK, Created } = require('../core/success.response');
 const modelProducts = require('../models/products.model');
 const modelCategory = require('../models/category.model');
 const modelBuildPcCart = require('../models/buildPcCart.model');
+const modelUserWatchProduct = require('../models/userWatchProduct.model');
 
 class controllerProducts {
     async createProduct(req, res) {
@@ -265,6 +266,45 @@ class controllerProducts {
         const totalPrice = quantity * (await modelProducts.findOne({ where: { id: productId } })).price;
         await modelBuildPcCart.update({ quantity, totalPrice }, { where: { userId: id, productId } });
         new OK({ message: 'Cập nhật số lượng thành công' }).send(res);
+    }
+
+    async deleteCartBuildPc(req, res) {
+        const { id } = req.user;
+        const { productId } = req.body;
+        await modelBuildPcCart.destroy({ where: { userId: id, productId } });
+        new OK({ message: 'Xóa sản phẩm trong gio hàng' }).send(res);
+    }
+
+    async createProductWatch(req, res) {
+        const { id } = req.user;
+        const { productId } = req.body;
+
+        const findProduct = await modelUserWatchProduct.findOne({ where: { userId: id, productId } });
+        if (findProduct) {
+            throw new BadRequestError('Product already exists in watch list');
+        }
+
+        const data = await modelUserWatchProduct.create({ userId: id, productId });
+
+        new OK({
+            message: 'Create product watch successfully',
+            metadata: data,
+        }).send(res);
+    }
+
+    async getProductWatch(req, res) {
+        const { id } = req.user;
+        const products = await modelUserWatchProduct.findAll({ where: { userId: id } });
+        const data = await Promise.all(
+            products.map(async (item) => {
+                const product = await modelProducts.findOne({ where: { id: item.productId } });
+                return product;
+            }),
+        );
+        new OK({
+            message: 'Get product watch successfully',
+            metadata: data,
+        }).send(res);
     }
 }
 

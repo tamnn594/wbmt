@@ -249,13 +249,17 @@ function ManagerProduct() {
                         <Select onChange={(value) => setProductType(value)}>
                             <Select.Option value="pc">PC</Select.Option>
                             <Select.Option value="cpu">CPU</Select.Option>
-                            <Select.Option value="mainboard">Mainboard</Select.Option>
+                            <Select.Option value="mainboard">Main</Select.Option>
                             <Select.Option value="ram">RAM</Select.Option>
-                            <Select.Option value="storage">Storage</Select.Option>
+                            <Select.Option value="storage">Ổ cứng</Select.Option>
                             <Select.Option value="gpu">GPU</Select.Option>
-                            <Select.Option value="power">Power Supply</Select.Option>
+                            <Select.Option value="power">Nguồn</Select.Option>
                             <Select.Option value="case">Case</Select.Option>
                             <Select.Option value="cooler">Cooler</Select.Option>
+                            <Select.Option value="monitor">Màn hình</Select.Option>
+                            <Select.Option value="keyboard">Bàn phím</Select.Option>
+                            <Select.Option value="mouse">Chuột</Select.Option>
+                            <Select.Option value="headset">Tai nghe</Select.Option>
                         </Select>
                     </Form.Item>
 

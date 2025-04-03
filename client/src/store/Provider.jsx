@@ -52,6 +52,7 @@ export function Provider({ children }) {
             value={{
                 category,
                 dataUser,
+                fetchAuth,
             }}
         >
             {children}

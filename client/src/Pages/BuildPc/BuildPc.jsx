@@ -110,7 +110,7 @@ function BuildPc() {
         { id: 10, name: 'Màn Hình', buttonText: 'Chọn Màn Hình', type: 'monitor' },
         { id: 11, name: 'Bàn Phím', buttonText: 'Chọn Bàn Phím', type: 'keyboard' },
         { id: 12, name: 'Chuột', buttonText: 'Chọn Chuột', type: 'mouse' },
-        { id: 13, name: 'Tai Nghe', buttonText: 'Chọn Tai Nghe', type: 'headphone' },
+        { id: 13, name: 'Tai Nghe', buttonText: 'Chọn Tai Nghe', type: 'headset' },
     ];
 
     const handleOpenModal = (component) => {

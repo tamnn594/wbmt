@@ -65,6 +65,16 @@ export const requestGetProductById = async (id) => {
     return res.data;
 };
 
+export const requestCreateUserWatchProduct = async (data) => {
+    const res = await request.post('/api/create-product-watch', data);
+    return res.data;
+};
+
+export const requestGetProductWatch = async () => {
+    const res = await request.get('/api/get-product-watch');
+    return res.data;
+};
+
 ///// product component
 
 export const requestCreateProductComponent = async (data) => {
@@ -108,6 +118,11 @@ export const requestLogout = async () => {
     return res.data;
 };
 
+export const requestUpdateUser = async (data) => {
+    const res = await request.post('/api/update-info-user', data);
+    return res.data;
+};
+
 //// cart
 
 export const requestUpdateQuantityCart = async (data) => {
@@ -138,6 +153,21 @@ export const requestUpdateInfoCart = async (data) => {
 //// payments
 export const requestPayment = async (data) => {
     const res = await request.post('/api/payments', data);
+    return res.data;
+};
+
+export const requestGetPayments = async () => {
+    const res = await request.get('/api/get-payments');
+    return res.data;
+};
+
+export const requestCancelOrder = async (data) => {
+    const res = await request.post('/api/cancel-order', data);
+    return res.data;
+};
+
+export const requestGetProductByIdPayment = async (idPayment) => {
+    const res = await request.get('/api/get-payment', { params: { idPayment: idPayment } });
     return res.data;
 };
 

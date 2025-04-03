@@ -15,6 +15,7 @@ import { useState } from 'react';
 import ManagerProduct from './Components/ManagerProducts/ManagerProduct';
 import DashBoard from './Components/DashBoard/DashBoard';
 import ManagerCategory from './Components/ManagerCategory/ManagerCategory';
+import ManagerOrder from './Components/ManagerOrder/ManagerOrder';
 
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
@@ -40,6 +41,11 @@ function Admin() {
             icon: <FileOutlined />,
             label: 'Quản lý danh mục',
         },
+        {
+            key: 'order',
+            icon: <ShoppingOutlined />,
+            label: 'Quản lý đơn hàng',
+        },
     ];
 
     const userMenuItems = [
@@ -64,6 +70,8 @@ function Admin() {
                 return <DashBoard />;
             case 'category':
                 return <ManagerCategory />;
+            case 'order':
+                return <ManagerOrder />;
             default:
                 return <DashBoard />;
         }

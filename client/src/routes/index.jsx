@@ -4,8 +4,10 @@ import BuildPc from '../Pages/BuildPc/BuildPc';
 import Cart from '../Pages/Cart/Cart';
 import DetailProduct from '../Pages/DetailProduct/DetailProduct';
 import ForgotPassword from '../Pages/ForgotPassword/ForgotPassword';
+import Index from '../Pages/InfoUser';
 import LoginUser from '../Pages/LoginUser/LoginUser';
 import RegisterUser from '../Pages/Register/RegisterUser';
+import Checkout from '../Pages/Checkout/PaymentSuccess';
 export const publicRoutes = [
     { path: '/', component: <App /> },
     { path: '/admin', component: <Admin /> },
@@ -15,4 +17,6 @@ export const publicRoutes = [
     { path: '/products/:id', component: <DetailProduct /> },
     { path: '/buildpc', component: <BuildPc /> },
     { path: '/cart', component: <Cart /> },
+    { path: '/payment/:id', component: <Checkout /> },
+    { path: '/profile', component: <Index /> },
 ];

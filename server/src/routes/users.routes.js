@@ -12,4 +12,6 @@ router.get('/api/refresh-token', asyncHandler(controllerUser.refreshToken));
 
 router.get('/api/logout', authUser, asyncHandler(controllerUser.logout));
 
+router.post('/api/update-info-user', authUser, asyncHandler(controllerUser.updateInfoUser));
+
 module.exports = router;

@@ -5,6 +5,7 @@ const apiKey = require('../models/apiKey.model');
 const cart = require('./cart.model');
 const payments = require('./payments.model');
 const modelBuildPcCart = require('./buildPcCart.model');
+const userWatchProduct = require('./userWatchProduct.model');
 
 const syncDatabase = async () => {
     try {
@@ -15,6 +16,7 @@ const syncDatabase = async () => {
         await cart.sync({ alter: true });
         await payments.sync({ alter: true });
         await modelBuildPcCart.sync({ alter: true });
+        await userWatchProduct.sync({ alter: true });
         console.log('✅ Database synchronized successfully!');
     } catch (error) {
         console.error('❌ Sync error:', error);

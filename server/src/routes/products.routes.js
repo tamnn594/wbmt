@@ -20,4 +20,10 @@ router.get('/api/get-cart-build-pc', authUser, asyncHandler(controllerProducts.g
 
 router.post('/api/update-quantity-cart-build-pc', authUser, asyncHandler(controllerProducts.updateQuantityCartBuildPc));
 
+router.post('/api/delete-cart-build-pc', authUser, asyncHandler(controllerProducts.deleteCartBuildPc));
+
+router.post('/api/create-product-watch', authUser, asyncHandler(controllerProducts.createProductWatch));
+
+router.get('/api/get-product-watch', authUser, asyncHandler(controllerProducts.getProductWatch));
+
 module.exports = router;

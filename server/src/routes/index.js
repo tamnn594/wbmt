@@ -23,8 +23,8 @@ function routes(app) {
     app.post('/api/login', userRoutes);
     app.get('/api/auth', userRoutes);
     app.get('/api/refresh-token', userRoutes);
-
     app.get('/api/logout', userRoutes);
+    app.post('/api/update-info-user', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);
@@ -37,6 +37,9 @@ function routes(app) {
     app.post('/api/build-pc-cart', productRoutes);
     app.get('/api/get-cart-build-pc', productRoutes);
     app.post('/api/update-quantity-cart-build-pc', productRoutes);
+    app.post('/api/delete-cart-build-pc', productRoutes);
+    app.post('/api/create-product-watch', productRoutes);
+    app.get('/api/get-product-watch', productRoutes);
     //// category
     app.post('/api/create-category', categoryRoutes);
     app.get('/api/get-all-category', categoryRoutes);
@@ -54,6 +57,9 @@ function routes(app) {
     app.post('/api/payments', paymentsRoutes);
     app.get('/api/check-payment-momo', paymentsRoutes);
     app.get('/api/check-payment-vnpay', paymentsRoutes);
+    app.post('/api/cancel-order', paymentsRoutes);
+    app.get('/api/get-payment', paymentsRoutes);
+    app.get('/api/get-payments', paymentsRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;
