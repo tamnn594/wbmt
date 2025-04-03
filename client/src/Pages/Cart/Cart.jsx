@@ -4,7 +4,13 @@ import Header from '../../Components/Header/Header';
 import { Card, Table, Input, Form, Select, Button, Checkbox, Space, message } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useEffect, useMemo, useState } from 'react';
-import { requestDeleteCart, requestGetCart, requestPayment, requestUpdateInfoCart } from '../../config/request';
+import {
+    requestDeleteCart,
+    requestGetCart,
+    requestPayment,
+    requestUpdateInfoCart,
+    requestUpdateQuantityCart,
+} from '../../config/request';
 import { useStore } from '../../hooks/useStore';
 
 const cx = classNames.bind(styles);
@@ -38,6 +44,20 @@ function Cart() {
         }
     };
 
+    const handleChangeQuantity = async (record, e) => {
+        try {
+            const data = {
+                productId: record.product.id,
+                quantity: Number(e.target.value),
+            };
+            console.log(data);
+            await requestUpdateQuantityCart(data);
+            await fetchData();
+        } catch (error) {
+            message.error(error.response.data.message);
+        }
+    };
+
     const columns = [
         {
             title: 'Sản phẩm',
@@ -64,7 +84,14 @@ function Cart() {
             title: 'Số lượng',
             dataIndex: 'quantity',
             key: 'quantity',
-            render: (quantity) => <Input type="number" defaultValue={quantity} style={{ width: 60 }} />,
+            render: (quantity, record) => (
+                <Input
+                    onChange={(e) => handleChangeQuantity(record, e)}
+                    type="number"
+                    defaultValue={quantity}
+                    style={{ width: 60 }}
+                />
+            ),
         },
         {
             title: 'Thành tiền',
@@ -132,7 +159,9 @@ function Cart() {
                 const res = await requestPayment(data);
                 window.open(res.metadata, '_blank');
             }
-        } catch (error) {}
+        } catch (error) {
+            message.error(error.response.data.message);
+        }
     };
 
     return (

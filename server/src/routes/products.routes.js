@@ -14,4 +14,10 @@ router.delete('/api/delete-product', asyncHandler(controllerProducts.deleteProdu
 router.get('/api/get-products-by-categories', asyncHandler(controllerProducts.getProductsByCategories));
 router.get('/api/get-product-by-id', asyncHandler(controllerProducts.getProductById));
 
+router.get('/api/get-product-by-component-type', asyncHandler(controllerProducts.getProductByComponentType));
+router.post('/api/build-pc-cart', authUser, asyncHandler(controllerProducts.buildPcCart));
+router.get('/api/get-cart-build-pc', authUser, asyncHandler(controllerProducts.getBuildPcCart));
+
+router.post('/api/update-quantity-cart-build-pc', authUser, asyncHandler(controllerProducts.updateQuantityCartBuildPc));
+
 module.exports = router;

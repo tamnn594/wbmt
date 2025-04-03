@@ -3,6 +3,7 @@ const { OK, Created } = require('../core/success.response');
 
 const modelProducts = require('../models/products.model');
 const modelCategory = require('../models/category.model');
+const modelBuildPcCart = require('../models/buildPcCart.model');
 
 class controllerProducts {
     async createProduct(req, res) {
@@ -22,50 +23,54 @@ class controllerProducts {
             power,
             caseComputer,
             coolers,
+            componentType,
         } = req.body;
 
-        if (
-            !name ||
-            !price ||
-            !description ||
-            !discount ||
-            !images ||
-            !category ||
-            !stock ||
-            !cpu ||
-            !main ||
-            !ram ||
-            !storage ||
-            !gpu ||
-            !power ||
-            !caseComputer ||
-            !coolers
-        ) {
+        if (!name || !price || !description || !discount || !images || !category || !stock || !componentType) {
             throw new BadRequestError('Bạn đang thiếu thông tin');
         }
+        if (componentType === 'pc') {
+            const product = await modelProducts.create({
+                name,
+                price,
+                description,
+                discount,
+                images,
+                categoryId: category,
+                stock,
+                cpu,
+                main,
+                ram,
+                storage,
+                gpu,
+                power,
+                caseComputer,
+                coolers,
+                componentType,
+            });
 
-        const product = await modelProducts.create({
-            name,
-            price,
-            description,
-            discount,
-            images,
-            categoryId: category,
-            stock,
-            cpu,
-            main,
-            ram,
-            storage,
-            gpu,
-            power,
-            caseComputer,
-            coolers,
-        });
+            new Created({
+                message: 'Create product successfully',
+                metadata: product,
+            }).send(res);
+        }
+        if (componentType !== 'pc') {
+            const product = await modelProducts.create({
+                name,
+                price,
+                description,
+                images,
+                categoryId: category,
+                stock,
+                componentType,
+                discount,
+            });
 
-        new Created({
-            message: 'Create product successfully',
-            metadata: product,
-        }).send(res);
+            new Created({
+                message: 'Create product successfully',
+                metadata: product,
+            }).send(res);
+        }
     }
 
     async getProducts(req, res) {
@@ -168,7 +173,6 @@ class controllerProducts {
 
     async getProductById(req, res) {
         const { id } = req.query;
-        console.log(id);
         const product = await modelProducts.findOne({ where: { id } });
 
         if (!product) {
@@ -178,6 +182,89 @@ class controllerProducts {
             message: 'Get product by id successfully',
             metadata: product,
         }).send(res);
+    }
+
+    async getProductByComponentType(req, res) {
+        const { componentType } = req.query;
+        const product = await modelProducts.findAll({ where: { componentType } });
+
+        if (!product) {
+            throw new BadRequestError('Product not found');
+        }
+        new OK({
+            message: 'Get product by component type successfully',
+            metadata: product,
+        }).send(res);
+    }
+
+    async buildPcCart(req, res) {
+        const { id } = req.user;
+        const { productId, quantity } = req.body;
+
+        if (!id || !productId) {
+            throw new BadRequestError('Missing required fields');
+        }
+        const product = await modelProducts.findOne({ where: { id: productId } });
+        if (!product) {
+            throw new BadRequestError('Không tìm thấy sản phẩm');
+        }
+
+        const existingCartItem = await modelBuildPcCart.findOne({
+            where: { userId: id, productId },
+        });
+
+        // Tính toán số lượng mới
+        const newQuantity = existingCartItem ? existingCartItem.quantity + quantity : quantity;
+
+        if (product.stock < newQuantity) {
+            throw new BadRequestError('Số lượng trong kho không đủ');
+        }
+        const totalAmount = product.price * quantity;
+        if (existingCartItem) {
+            // Tính toán tổng giá
+            const totalAmount = existingCartItem.price * newQuantity;
+            await existingCartItem.update({ quantity: newQuantity, totalPrice: totalAmount });
+        } else {
+            await modelBuildPcCart.create({
+                userId: id,
+                productId,
+                quantity,
+                totalPrice: totalAmount,
+                componentType: product.componentType,
+            });
+        }
+
+        new OK({ message: 'The product has been added to the cart' }).send(res);
+    }
+
+    async getBuildPcCart(req, res) {
+        const { id } = req.user;
+        const buildPcCart = await modelBuildPcCart.findAll({ where: { userId: id } });
+        const data = await Promise.all(
+            buildPcCart.map(async (item) => {
+                const product = await modelProducts.findOne({ where: { id: item.productId } });
+                return {
+                    id: item.id,
+                    quantity: item.quantity,
+                    totalPrice: item.totalPrice,
+                    product: product,
+                    componentType: item.componentType,
+                    images: product.images,
+                };
+            }),
+        );
+        new OK({
+            message: 'Get build pc cart successfully',
+            metadata: data,
+        }).send(res);
+    }
+
+    async updateQuantityCartBuildPc(req, res) {
+        const { id } = req.user;
+        const { productId, quantity } = req.body;
+        const totalPrice = quantity * (await modelProducts.findOne({ where: { id: productId } })).price;
+        await modelBuildPcCart.update({ quantity, totalPrice }, { where: { userId: id, productId } });
+        new OK({ message: 'Cập nhật số lượng thành công' }).send(res);
     }
 }
 

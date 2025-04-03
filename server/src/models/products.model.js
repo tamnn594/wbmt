@@ -1,8 +1,6 @@
 const { DataTypes } = require('sequelize');
 const { connect } = require('../config/index');
 
-const category = require('./category.model');
-
 const products = connect.define(
     'products',
     {
@@ -63,34 +61,53 @@ const products = connect.define(
         },
         cpu: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         main: {
             type: DataTypes.UUID,
-            allowNull: false,
+            allowNull: true,
         },
         ram: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         storage: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         gpu: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         power: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         caseComputer: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         coolers: {
             type: DataTypes.STRING,
+            allowNull: true,
+        },
+        componentType: {
+            type: DataTypes.ENUM(
+                'cpu',
+                'mainboard',
+                'ram',
+                'hdd',
+                'ssd',
+                'vga',
+                'power',
+                'cooler',
+                'case',
+                'monitor',
+                'keyboard',
+                'mouse',
+                'headset',
+                'pc',
+            ),
             allowNull: false,
         },
     },

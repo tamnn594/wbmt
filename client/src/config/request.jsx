@@ -109,6 +109,12 @@ export const requestLogout = async () => {
 };
 
 //// cart
+
+export const requestUpdateQuantityCart = async (data) => {
+    const res = await request.post('/api/update-quantity', data);
+    return res.data;
+};
+
 export const requestAddToCart = async (data) => {
     const res = await request.post('/api/add-to-cart', data);
     return res.data;
@@ -137,12 +143,12 @@ export const requestPayment = async (data) => {
 
 ///// build pc
 export const requestFindProductComponent = async (componentType) => {
-    const res = await request.get('/api/find-product-component', { params: { componentType } });
+    const res = await request.get('/api/get-product-by-component-type', { params: { componentType } });
     return res.data;
 };
 
 export const requestAddToCartBuildPc = async (data) => {
-    const res = await request.post('/api/add-to-cart-build-pc', data);
+    const res = await request.post('/api/build-pc-cart', data);
     return res.data;
 };
 
@@ -162,7 +168,7 @@ export const requestGetCartBuildPc = async () => {
 };
 
 export const requestAddToCartBuildPcToCart = async (data) => {
-    const res = await request.post('/api/add-to-cart-build-pc-to-cart', data);
+    const res = await request.post('/api/add-to-cart-build-pc', data);
     return res.data;
 };
 

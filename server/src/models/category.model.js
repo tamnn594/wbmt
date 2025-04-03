@@ -18,6 +18,7 @@ const Category = connect.define(
             allowNull: false,
         },
     },
+
     {
         freezeTableName: true,
     },

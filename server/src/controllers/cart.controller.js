@@ -1,8 +1,7 @@
 const modelCart = require('../models/cart.model');
 
 const modelProduct = require('../models/products.model');
-const modelProductComponent = require('../models/productComponent.model');
-
+const buildPcCart = require('../models/buildPcCart.model');
 const { BadRequestError } = require('../core/error.response');
 const { Created, OK } = require('../core/success.response');
 
@@ -140,6 +139,29 @@ class controllerCart {
         });
 
         new OK({ message: 'Cập nhật thông tin giỏ hàng thành công' }).send(res);
+    }
+
+    async addToCartBuildPC(req, res) {
+        const { id } = req.user;
+        const dataCart1 = await buildPcCart.findAll({ where: { userId: id } });
+        dataCart1.map((item) =>
+            modelCart.create({
+                userId: id,
+                productId: item.productId,
+                quantity: item.quantity,
+                totalPrice: item.totalPrice,
+            }),
+        );
+        await buildPcCart.destroy({ where: { userId: id } });
+        new OK({ message: 'The product has been added to the cart' }).send(res);
+    }
+
+    async updateQuantity(req, res) {
+        const { id } = req.user;
+        const { productId, quantity } = req.body;
+        const totalPrice = quantity * (await modelProduct.findOne({ where: { id: productId } })).price;
+        await modelCart.update({ quantity, totalPrice }, { where: { userId: id, productId } });
+        new OK({ message: 'Cap nhap so luong' }).send(res);
     }
 }
 

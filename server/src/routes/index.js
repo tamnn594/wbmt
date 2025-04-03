@@ -1,7 +1,6 @@
 const userRoutes = require('./users.routes');
 const productRoutes = require('./products.routes');
 const categoryRoutes = require('./category.routes');
-const productComponentRoutes = require('./productComponent.routes');
 const cartRoutes = require('./cart.routes');
 const paymentsRoutes = require('./payments.routes');
 
@@ -34,26 +33,23 @@ function routes(app) {
     app.delete('/api/delete-product', productRoutes);
     app.get('/api/get-products-by-categories', productRoutes);
     app.get('/api/get-product-by-id', productRoutes);
+    app.get('/api/get-product-by-component-type', productRoutes);
+    app.post('/api/build-pc-cart', productRoutes);
+    app.get('/api/get-cart-build-pc', productRoutes);
+    app.post('/api/update-quantity-cart-build-pc', productRoutes);
     //// category
     app.post('/api/create-category', categoryRoutes);
     app.get('/api/get-all-category', categoryRoutes);
     app.delete('/api/delete-category', categoryRoutes);
     app.post('/api/update-category', categoryRoutes);
 
-    //// product component
-    app.post('/api/create-product-component', productComponentRoutes);
-    app.post('/api/add-to-cart-build-pc', productComponentRoutes);
-    app.get('/api/find-product-component', productComponentRoutes);
-
-    app.get('/api/get-cart-build-pc', productComponentRoutes);
-    app.post('/api/delete-cart-build-pc', productComponentRoutes);
-    app.post('/api/update-quantity-cart-build-pc', productComponentRoutes);
-    app.post('/api/add-to-cart-build-pc-to-cart', productComponentRoutes);
     //// cart
     app.post('/api/add-to-cart', cartRoutes);
     app.get('/api/get-cart', cartRoutes);
     app.post('/api/delete-cart', cartRoutes);
     app.post('/api/update-info-cart', cartRoutes);
+    app.post('/api/add-to-cart-build-pc', cartRoutes);
+    app.post('/api/update-quantity', cartRoutes);
     ///// payments
     app.post('/api/payments', paymentsRoutes);
     app.get('/api/check-payment-momo', paymentsRoutes);

@@ -24,6 +24,7 @@ function ManagerProduct() {
     const [editingProduct, setEditingProduct] = useState(null);
     const [fileList, setFileList] = useState([]);
     const [editorContent, setEditorContent] = useState('');
+    const [productType, setProductType] = useState('pc');
 
     const [categories, setCategories] = useState([]);
 
@@ -132,15 +133,14 @@ function ManagerProduct() {
                 const data = {
                     ...values,
                     description: editorContent,
-                    images: imageUrls.join(','), // Join image URLs with comma
+                    images: imageUrls.join(','),
+                    componentType: productType,
                 };
 
                 if (editingProduct) {
-                    // If editing, include the product ID
                     data.id = editingProduct.id;
                     await requestUpdateProduct(data);
                 } else {
-                    // If creating new product
                     await requestCreateProduct(data);
                 }
 
@@ -240,6 +240,25 @@ function ManagerProduct() {
                 width={800}
             >
                 <Form form={form} layout="vertical" className={cx('form')}>
+                    <Form.Item
+                        name="componentType"
+                        label="Loại sản phẩm"
+                        rules={[{ required: true, message: 'Vui lòng chọn loại sản phẩm!' }]}
+                        initialValue="pc"
+                    >
+                        <Select onChange={(value) => setProductType(value)}>
+                            <Select.Option value="pc">PC</Select.Option>
+                            <Select.Option value="cpu">CPU</Select.Option>
+                            <Select.Option value="mainboard">Mainboard</Select.Option>
+                            <Select.Option value="ram">RAM</Select.Option>
+                            <Select.Option value="storage">Storage</Select.Option>
+                            <Select.Option value="gpu">GPU</Select.Option>
+                            <Select.Option value="power">Power Supply</Select.Option>
+                            <Select.Option value="case">Case</Select.Option>
+                            <Select.Option value="cooler">Cooler</Select.Option>
+                        </Select>
+                    </Form.Item>
+
                     <div className={cx('form-row')}>
                         <Form.Item
                             name="name"
@@ -333,45 +352,45 @@ function ManagerProduct() {
                         </Upload>
                     </Form.Item>
 
-                    <div className={cx('form-row')}>
-                        <Form.Item name="cpu" label="CPU" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
+                    {productType === 'pc' && (
+                        <>
+                            <div className={cx('form-row')}>
+                                <Form.Item name="cpu" label="CPU" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                                <Form.Item name="main" label="Mainboard" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                            </div>
 
-                        <Form.Item name="main" label="Mainboard" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-                    </div>
+                            <div className={cx('form-row')}>
+                                <Form.Item name="ram" label="RAM" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                                <Form.Item name="storage" label="Ổ cứng" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                            </div>
 
-                    <div className={cx('form-row')}>
-                        <Form.Item name="ram" label="RAM" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
+                            <div className={cx('form-row')}>
+                                <Form.Item name="gpu" label="Card đồ họa" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                                <Form.Item name="power" label="Nguồn" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                            </div>
 
-                        <Form.Item name="storage" label="Ổ cứng" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-                    </div>
-
-                    <div className={cx('form-row')}>
-                        <Form.Item name="gpu" label="Card đồ họa" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-
-                        <Form.Item name="power" label="Nguồn" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-                    </div>
-
-                    <div className={cx('form-row')}>
-                        <Form.Item name="caseComputer" label="Case" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-
-                        <Form.Item name="coolers" label="Tản nhiệt" rules={[{ required: true }]}>
-                            <Input />
-                        </Form.Item>
-                    </div>
+                            <div className={cx('form-row')}>
+                                <Form.Item name="caseComputer" label="Case" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                                <Form.Item name="coolers" label="Tản nhiệt" rules={[{ required: true }]}>
+                                    <Input />
+                                </Form.Item>
+                            </div>
+                        </>
+                    )}
                 </Form>
             </Modal>
         </div>
