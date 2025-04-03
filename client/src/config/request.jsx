@@ -29,6 +29,16 @@ export const requestCreateCategory = async (data) => {
     return res.data;
 };
 
+export const requestGetOrderAdmin = async () => {
+    const res = await request.get('/api/get-order-admin');
+    return res.data;
+};
+
+export const requestUpdateOrderStatus = async (data) => {
+    const res = await request.post('/api/update-order-status', data);
+    return res.data;
+};
+
 //// product
 
 export const requestCreateProduct = async (data) => {
@@ -128,6 +138,11 @@ export const requestLogout = async () => {
 
 export const requestUpdateUser = async (data) => {
     const res = await request.post('/api/update-info-user', data);
+    return res.data;
+};
+
+export const requestDashboard = async () => {
+    const res = await request.get('/api/dashboard');
     return res.data;
 };
 

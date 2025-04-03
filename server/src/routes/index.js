@@ -25,6 +25,7 @@ function routes(app) {
     app.get('/api/refresh-token', userRoutes);
     app.get('/api/logout', userRoutes);
     app.post('/api/update-info-user', userRoutes);
+    app.get('/api/dashboard', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);
@@ -61,6 +62,8 @@ function routes(app) {
     app.post('/api/cancel-order', paymentsRoutes);
     app.get('/api/get-payment', paymentsRoutes);
     app.get('/api/get-payments', paymentsRoutes);
+    app.get('/api/get-order-admin', paymentsRoutes);
+    app.post('/api/update-order-status', paymentsRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;

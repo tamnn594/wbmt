@@ -42,7 +42,7 @@ const payments = connect.define(
             allowNull: false,
         },
         status: {
-            type: DataTypes.STRING,
+            type: DataTypes.ENUM('pending', 'completed', 'delivered', 'cancelled'),
             allowNull: false,
         },
         typePayment: {

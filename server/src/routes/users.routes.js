@@ -14,4 +14,6 @@ router.get('/api/logout', authUser, asyncHandler(controllerUser.logout));
 
 router.post('/api/update-info-user', authUser, asyncHandler(controllerUser.updateInfoUser));
 
+router.get('/api/dashboard', asyncHandler(controllerUser.getDashboardStats));
+
 module.exports = router;

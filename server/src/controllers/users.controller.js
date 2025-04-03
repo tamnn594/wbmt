@@ -1,5 +1,9 @@
 const modelUser = require('../models/users.model');
 const modelApiKey = require('../models/apiKey.model');
+const modelProduct = require('../models/products.model');
+const modelPayment = require('../models/payments.model');
+const modelUserWatch = require('../models/userWatchProduct.model');
+const { Op } = require('sequelize');
 
 const { BadUserRequestError } = require('../core/error.response');
 const { OK } = require('../core/success.response');
@@ -181,6 +185,82 @@ class controllerUser {
         await user.update({ fullName, address, phone, email });
 
         new OK({ message: 'Cập nhật thông tin tài khoản thành cong' }).send(res);
+    }
+
+    async getDashboardStats(req, res) {
+        try {
+            // 1. Lấy thống kê cơ bản
+            const totalUsers = await modelUser.count();
+            const totalProducts = await modelProduct.count();
+            const totalWatching = await modelUserWatch.count();
+
+            // Tính tổng doanh thu từ các đơn hàng completed
+            const totalRevenue = await modelPayment.sum('totalPrice', {
+                where: {
+                    status: 'completed',
+                },
+            });
+
+            // 2. Lấy đơn hàng gần đây (5 đơn hàng mới nhất)
+            const recentOrders = await modelPayment.findAll({
+                attributes: ['id', 'idPayment', 'fullName', 'totalPrice', 'status', 'typePayment', 'createdAt'],
+                order: [['createdAt', 'DESC']],
+                limit: 5,
+            });
+
+            // 3. Lấy top sản phẩm bán chạy
+            // Đầu tiên lấy số lượng bán của từng sản phẩm
+            const productSales = await modelPayment.findAll({
+                attributes: [
+                    'productId',
+                    [modelPayment.sequelize.fn('SUM', modelPayment.sequelize.col('quantity')), 'totalSold'],
+                ],
+                where: {
+                    status: 'completed',
+                },
+                group: ['productId'],
+                order: [[modelPayment.sequelize.fn('SUM', modelPayment.sequelize.col('quantity')), 'DESC']],
+                limit: 5,
+            });
+
+            // Lấy thông tin chi tiết của các sản phẩm bán chạy
+            const topProductIds = productSales.map((sale) => sale.productId);
+            const topProducts = await modelProduct.findAll({
+                where: {
+                    id: {
+                        [Op.in]: topProductIds,
+                    },
+                },
+                attributes: ['id', 'name', 'componentType', 'price', 'stock'],
+            });
+
+            // Map số lượng bán vào thông tin sản phẩm
+            const topProductsWithSales = topProducts.map((product) => {
+                const sale = productSales.find((s) => s.productId === product.id);
+                return {
+                    ...product.toJSON(),
+                    totalSold: sale ? parseInt(sale.getDataValue('totalSold')) : 0,
+                };
+            });
+
+            // Trả về tất cả dữ liệu
+            new OK({
+                message: 'Get dashboard statistics successfully',
+                metadata: {
+                    statistics: {
+                        totalUsers,
+                        totalProducts,
+                        totalRevenue: totalRevenue || 0,
+                        totalWatching,
+                    },
+                    recentOrders,
+                    topProducts: topProductsWithSales,
+                },
+            }).send(res);
+        } catch (error) {
+            console.error('Dashboard stats error:', error);
+            throw error;
+        }
     }
 }
 

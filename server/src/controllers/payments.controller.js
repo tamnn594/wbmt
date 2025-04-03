@@ -1,10 +1,11 @@
 const modelPayments = require('../models/payments.model');
 const modelCart = require('../models/cart.model');
 
+const modelUsers = require('../models/users.model');
+const modelProducts = require('../models/products.model');
+
 const { BadRequestError } = require('../core/error.response');
 const { OK, Created } = require('../core/success.response');
-
-const modelProducts = require('../models/products.model');
 
 const axios = require('axios');
 const crypto = require('crypto');
@@ -17,7 +18,7 @@ function generatePayID() {
 
 const singlePaymentId = generatePayID();
 
-class controllerPayments {
+class PaymentsController {
     async payments(req, res) {
         const { id } = req.user;
         const { typePayment } = req.body;
@@ -300,6 +301,108 @@ class controllerPayments {
             metadata: orderInfo,
         }).send(res);
     }
+
+    async getOrderAdmin(req, res) {
+        try {
+            // Lấy tất cả đơn hàng
+            const orders = await modelPayments.findAll({
+                order: [['createdAt', 'DESC']],
+            });
+
+            // Gom nhóm đơn hàng theo idPayment
+            const groupedOrders = {};
+
+            // Xử lý và gom nhóm đơn hàng
+            await Promise.all(
+                orders.map(async (order) => {
+                    const orderData = order.get({ plain: true });
+                    const product = await modelProducts.findOne({
+                        where: { id: orderData.productId },
+                    });
+
+                    if (!groupedOrders[orderData.idPayment]) {
+                        const user = await modelUsers.findOne({
+                            where: { id: orderData.userId },
+                        });
+
+                        groupedOrders[orderData.idPayment] = {
+                            id: orderData.id,
+                            idPayment: orderData.idPayment,
+                            userId: orderData.userId,
+                            fullName: orderData.fullName || user?.fullName,
+                            phone: orderData.phone || user?.phone,
+                            address: orderData.address || user?.address,
+                            totalPrice: orderData.totalPrice,
+                            status: orderData.status,
+                            typePayment: orderData.typePayment,
+                            createdAt: orderData.createdAt,
+                            products: [],
+                        };
+                    }
+
+                    if (product) {
+                        groupedOrders[orderData.idPayment].products.push({
+                            id: product.id,
+                            name: product.name,
+                            price: product.price,
+                            image: product.images,
+                            color: product.color,
+                            size: product.size,
+                            quantity: orderData.quantity,
+                        });
+                    }
+
+                    // Cập nhật tổng tiền cho đơn hàng
+                    groupedOrders[orderData.idPayment].totalPrice = groupedOrders[orderData.idPayment].products.reduce(
+                        (total, product) => total + product.price * product.quantity,
+                        0,
+                    );
+                }),
+            );
+
+            // Chuyển đổi object thành array để trả về
+            const formattedOrders = Object.values(groupedOrders);
+
+            new OK({
+                message: 'Lấy danh sách đơn hàng thành công',
+                metadata: formattedOrders,
+            }).send(res);
+        } catch (error) {
+            console.error('Error in getOrderAdmin:', error);
+            throw new BadRequestError('Lỗi khi lấy danh sách đơn hàng');
+        }
+    }
+
+    async updateOrderStatus(req, res) {
+        try {
+            const { orderId, status } = req.body;
+
+            // Kiểm tra trạng thái hợp lệ
+            const validStatuses = ['pending', 'completed', 'delivered', 'cancelled'];
+            if (!validStatuses.includes(status)) {
+                throw new BadRequestError('Trạng thái không hợp lệ');
+            }
+
+            // Cập nhật tất cả đơn hàng có cùng idPayment
+            const order = await modelPayments.findOne({
+                where: { id: orderId },
+            });
+
+            if (!order) {
+                throw new BadRequestError('Không tìm thấy đơn hàng');
+            }
+
+            // Cập nhật trạng thái cho tất cả đơn hàng có cùng idPayment
+            await modelPayments.update({ status }, { where: { idPayment: order.idPayment } });
+
+            new OK({
+                message: 'Cập nhật trạng thái đơn hàng thành công',
+            }).send(res);
+        } catch (error) {
+            console.error('Error in updateOrderStatus:', error);
+            throw new BadRequestError('Lỗi khi cập nhật trạng thái đơn hàng');
+        }
+    }
 }
 
-module.exports = new controllerPayments();
+module.exports = new PaymentsController();
