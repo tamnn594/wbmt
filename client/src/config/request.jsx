@@ -12,6 +12,11 @@ export const requestGetCategory = async () => {
     return res.data.metadata;
 };
 
+export const requestLoginGoogle = async (credential) => {
+    const res = await request.post('/api/login-google', { credential });
+    return res.data;
+};
+
 export const requestDeleteCategory = async (id) => {
     const res = await request.delete(`/api/delete-category`, {
         params: { id },

@@ -12,6 +12,7 @@ const { BadRequestError } = require('../core/error.response');
 
 const bcrypt = require('bcrypt');
 const CryptoJS = require('crypto-js');
+const { jwtDecode } = require('jwt-decode');
 
 require('dotenv').config();
 
@@ -36,6 +37,7 @@ class controllerUser {
             address,
             email,
             password: passwordHash,
+            typeLogin: 'email',
         });
 
         await dataUser.save();
@@ -266,6 +268,65 @@ class controllerUser {
     async getUsers(req, res) {
         const users = await modelUser.findAll();
         new OK({ message: 'Lấy danh sách người dùng thành công', metadata: users }).send(res);
+    }
+
+    async loginGoogle(req, res) {
+        const { credential } = req.body;
+        const dataToken = jwtDecode(credential);
+        const user = await modelUser.findOne({ where: { email: dataToken.email } });
+        if (user) {
+            await createApiKey(user.id);
+            const token = await createToken({ id: user.id });
+            const refreshToken = await createRefreshToken({ id: user.id });
+            res.cookie('token', token, {
+                httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
+                secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
+                sameSite: 'Strict', // Chống tấn công CSRF
+                maxAge: 15 * 60 * 1000, // 15 phút
+            });
+            res.cookie('logged', 1, {
+                httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
+                secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
+                sameSite: 'Strict', // Chống tấn công CSRF
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+            });
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                secure: true,
+                sameSite: 'Strict',
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+            });
+            new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
+        } else {
+            const newUser = await modelUser.create({
+                fullName: dataToken.name,
+                email: dataToken.email,
+                typeLogin: 'google',
+            });
+            await newUser.save();
+            await createApiKey(newUser.id);
+            const token = await createToken({ id: newUser.id });
+            const refreshToken = await createRefreshToken({ id: newUser.id });
+            res.cookie('token', token, {
+                httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
+                secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
+                sameSite: 'Strict', // ChONGL tấn công CSRF
+                maxAge: 15 * 60 * 1000, // 15 phút
+            });
+            res.cookie('logged', 1, {
+                httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
+                secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
+                sameSite: 'Strict', // ChONGL tấn công CSRF
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+            });
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                secure: true,
+                sameSite: 'Strict',
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
+            });
+            new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
+        }
     }
 }
 

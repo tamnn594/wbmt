@@ -4,7 +4,9 @@ import Header from '../../Components/Header/Header';
 import { Form, Input, Button, Row, Col, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
-import { requestLogin } from '../../config/request';
+import { requestLogin, requestLoginGoogle } from '../../config/request';
+
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
 const cx = classNames.bind(styles);
 
@@ -19,7 +21,21 @@ function LoginUser() {
             navigate('/');
             message.success('Đăng nhập thành công!');
         } catch (error) {
-            message.error('Tài khoản hoặc mật khẩu không chính xác!');
+            message.error(error.response.data.message);
+        }
+    };
+
+    const handleSuccess = async (response) => {
+        const { credential } = response; // Nhận ID Token từ Google
+        try {
+            const res = await requestLoginGoogle(credential);
+            message.success(res.message);
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+            navigate('/');
+        } catch (error) {
+            message.error(error.response.data.message);
         }
     };
 
@@ -64,6 +80,10 @@ function LoginUser() {
                             Đăng nhập
                         </Button>
                     </Form.Item>
+
+                    <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENT_ID}>
+                        <GoogleLogin onSuccess={handleSuccess} onError={() => console.log('Login Failed')} />
+                    </GoogleOAuthProvider>
 
                     <div className={cx('form-footer')}>
                         <Row justify="space-between" align="middle">

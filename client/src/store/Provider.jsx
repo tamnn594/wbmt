@@ -45,8 +45,6 @@ export function Provider({ children }) {
         fetchCategory();
     }, []);
 
-    console.log(dataUser);
-
     return (
         <Context.Provider
             value={{

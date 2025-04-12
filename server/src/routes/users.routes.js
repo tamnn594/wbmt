@@ -18,4 +18,6 @@ router.get('/api/dashboard', asyncHandler(controllerUser.getDashboardStats));
 
 router.get('/api/get-users', asyncHandler(controllerUser.getUsers));
 
+router.post('/api/login-google', asyncHandler(controllerUser.loginGoogle));
+
 module.exports = router;

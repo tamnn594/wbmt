@@ -15,11 +15,11 @@ const User = connect.define(
         },
         phone: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         address: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         email: {
             type: DataTypes.STRING,
@@ -27,12 +27,16 @@ const User = connect.define(
         },
         password: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
         },
         isAdmin: {
             type: DataTypes.STRING,
             allowNull: false,
             defaultValue: '0',
+        },
+        typeLogin: {
+            type: DataTypes.ENUM('google', 'email'),
+            allowNull: false,
         },
     },
     {
