@@ -16,4 +16,6 @@ router.post('/api/add-to-cart-build-pc', authUser, asyncHandler(controllerCart.a
 
 router.post('/api/update-quantity', authUser, asyncHandler(controllerCart.updateQuantity));
 
+router.get('/api/get-cart-build-pc', authUser, asyncHandler(controllerCart.getCartBuildPc));
+
 module.exports = router;

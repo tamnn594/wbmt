@@ -9,6 +9,7 @@ import LoginUser from '../Pages/LoginUser/LoginUser';
 import RegisterUser from '../Pages/Register/RegisterUser';
 import Checkout from '../Pages/Checkout/PaymentSuccess';
 import Category from '../Pages/Category/Category';
+import Quotation from '../Pages/Quotation/Quotation';
 export const publicRoutes = [
     { path: '/', component: <App /> },
     { path: '/admin', component: <Admin /> },
@@ -21,4 +22,5 @@ export const publicRoutes = [
     { path: '/payment/:id', component: <Checkout /> },
     { path: '/profile', component: <Index /> },
     { path: '/category/:id', component: <Category /> },
+    { path: '/quotation', component: <Quotation /> },
 ];

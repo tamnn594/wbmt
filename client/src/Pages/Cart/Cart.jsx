@@ -12,6 +12,7 @@ import {
     requestUpdateQuantityCart,
 } from '../../config/request';
 import { useStore } from '../../hooks/useStore';
+import Footer from '../../Components/Footer/Footer';
 
 const cx = classNames.bind(styles);
 
@@ -220,6 +221,9 @@ function Cart() {
                     </div>
                 </div>
             </main>
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }

@@ -57,6 +57,7 @@ function routes(app) {
     app.post('/api/update-info-cart', cartRoutes);
     app.post('/api/add-to-cart-build-pc', cartRoutes);
     app.post('/api/update-quantity', cartRoutes);
+    app.get('/api/get-cart-build-pc', cartRoutes);
     ///// payments
     app.post('/api/payments', paymentsRoutes);
     app.get('/api/check-payment-momo', paymentsRoutes);

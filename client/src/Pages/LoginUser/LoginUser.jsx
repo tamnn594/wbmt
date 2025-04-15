@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { requestLogin, requestLoginGoogle } from '../../config/request';
 
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import Footer from '../../Components/Footer/Footer';
 
 const cx = classNames.bind(styles);
 
@@ -21,7 +22,11 @@ function LoginUser() {
             navigate('/');
             message.success('Đăng nhập thành công!');
         } catch (error) {
-            message.error(error.response.data.message);
+            if (error.response && error.response.data && error.response.data.message) {
+                message.error(error.response.data.message);
+            } else {
+                message.error('Đăng nhập thất bại. Vui lòng thử lại!');
+            }
         }
     };
 
@@ -35,7 +40,11 @@ function LoginUser() {
             }, 1000);
             navigate('/');
         } catch (error) {
-            message.error(error.response.data.message);
+            if (error.response && error.response.data && error.response.data.message) {
+                message.error(error.response.data.message);
+            } else {
+                message.error('Đăng nhập bằng Google thất bại. Vui lòng thử lại!');
+            }
         }
     };
 
@@ -102,6 +111,9 @@ function LoginUser() {
                     </div>
                 </Form>
             </div>
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }

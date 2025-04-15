@@ -163,6 +163,18 @@ class controllerCart {
         await modelCart.update({ quantity, totalPrice }, { where: { userId: id, productId } });
         new OK({ message: 'Cap nhap so luong' }).send(res);
     }
+
+    async getCartBuildPc(req, res) {
+        const { id } = req.user;
+        const dataCart1 = await buildPcCart.findAll({ where: { userId: id } });
+        const data = await Promise.all(
+            dataCart1.map(async (item) => {
+                const product = await modelProduct.findOne({ where: { id: item.productId } });
+                return { ...item.dataValues, product };
+            }),
+        );
+        new OK({ message: 'Lấy giỏ hàng thành công', metadata: data }).send(res);
+    }
 }
 
 module.exports = new controllerCart();

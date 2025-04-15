@@ -61,7 +61,7 @@ function ManagerProduct() {
         form.setFieldsValue({
             name: record.name,
             price: record.price,
-            discount: record.discount,
+            discount: record.discount || 0,
             stock: record.stock,
             category: record.category,
             description: record.description,
@@ -150,6 +150,7 @@ function ManagerProduct() {
             })
             .catch((info) => {
                 console.log('Validate Failed:', info);
+                message.error(info.response.data.message);
             });
     };
 

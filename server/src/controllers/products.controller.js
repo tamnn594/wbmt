@@ -13,7 +13,7 @@ class controllerProducts {
             name,
             price,
             description,
-            discount,
+
             images,
             category,
             stock,
@@ -26,9 +26,10 @@ class controllerProducts {
             caseComputer,
             coolers,
             componentType,
+            discount,
         } = req.body;
 
-        if (!name || !price || !description || !discount || !images || !category || !stock || !componentType) {
+        if (!name || !price || !description || !images || !category || !stock || !componentType) {
             throw new BadRequestError('Bạn đang thiếu thông tin');
         }
         if (componentType === 'pc') {
@@ -65,7 +66,7 @@ class controllerProducts {
                 categoryId: category,
                 stock,
                 componentType,
-                discount,
+                discount: discount || 0,
             });
 
             new Created({

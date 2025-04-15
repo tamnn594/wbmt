@@ -4,6 +4,7 @@ import Header from '../../Components/Header/Header';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
+import Footer from '../../Components/Footer/Footer';
 
 const cx = classNames.bind(styles);
 
@@ -145,6 +146,9 @@ function DetailProduct() {
             <div className={cx('description')}>
                 <p dangerouslySetInnerHTML={{ __html: products.description }} />
             </div>
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }

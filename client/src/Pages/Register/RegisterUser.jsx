@@ -5,6 +5,7 @@ import { Form, Input, Button, Row, Col, message } from 'antd';
 import { UserOutlined, LockOutlined, PhoneOutlined, MailOutlined, HomeOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { requestRegister } from '../../config/request';
+import Footer from '../../Components/Footer/Footer';
 
 const cx = classNames.bind(styles);
 
@@ -107,6 +108,9 @@ function RegisterUser() {
                     </div>
                 </Form>
             </div>
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }

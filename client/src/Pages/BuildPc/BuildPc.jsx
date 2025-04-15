@@ -1,5 +1,6 @@
 import { Button, Card, Row, Col, Typography, Modal, Table, Image, Tag, InputNumber } from 'antd';
 import { useState, useEffect } from 'react';
+import Footer from '../../Components/Footer/Footer';
 import classNames from 'classnames/bind';
 import styles from './BuildPc.module.scss';
 import Header from '../../Components/Header/Header';
@@ -158,6 +159,10 @@ function BuildPc() {
         console.log(res);
     };
 
+    const openQuotation = () => {
+        window.open('/quotation', '_blank');
+    };
+
     return (
         <div className={cx('wrapper')}>
             <header>
@@ -257,6 +262,9 @@ function BuildPc() {
 
                     <Row justify="end" gutter={16} className={cx('action-buttons')}>
                         <Col>
+                            <Button onClick={openQuotation} style={{ marginRight: 10 }} type="primary">
+                                Xem & In
+                            </Button>
                             <Button onClick={handleAddToCart} type="primary">
                                 THÊM VÀO GIỎ HÀNG
                             </Button>
@@ -274,6 +282,10 @@ function BuildPc() {
                     <Table columns={columns} dataSource={componentProducts} pagination={false} />
                 </Modal>
             </main>
+
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }

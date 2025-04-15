@@ -12,6 +12,11 @@ export const requestGetCategory = async () => {
     return res.data.metadata;
 };
 
+export const requestGetCartBuildPcUser = async () => {
+    const res = await request.get('/api/get-cart-build-pc');
+    return res.data.metadata;
+};
+
 export const requestLoginGoogle = async (credential) => {
     const res = await request.post('/api/login-google', { credential });
     return res.data;

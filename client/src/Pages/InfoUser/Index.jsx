@@ -11,6 +11,7 @@ import InfoUser from './Components/InfoUser/InfoUser';
 import ManagerOrder from './Components/ManagerOrder/ManagerOrder';
 import ManagerProductWatch from './Components/ManagerProductWatch/ManagerProductWatch';
 import { requestLogout } from '../../config/request';
+import Footer from '../../Components/Footer/Footer';
 // import Wishlist from './Components/Wishlist/Wishlist';
 // import History from './Components/History/History';
 
@@ -79,6 +80,9 @@ function Index() {
                     <Content className={cx('content')}>{currentComponent}</Content>
                 </Layout>
             </Layout>
+            <footer>
+                <Footer />
+            </footer>
         </Layout>
     );
 }

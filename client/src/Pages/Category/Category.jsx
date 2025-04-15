@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom';
 import { requestGetProductCategory } from '../../config/request';
 
 import CardBody from '../../Components/CardBody/CardBody';
+import Footer from '../../Components/Footer/Footer';
 
 const { Content } = Layout;
 const { Search } = Input;
@@ -119,6 +120,9 @@ function Category() {
                     </Col>
                 </Row>
             </Content>
+            <footer>
+                <Footer />
+            </footer>
         </Layout>
     );
 }

@@ -4,6 +4,7 @@ import Header from '../../Components/Header/Header';
 import { Form, Input, Button, message } from 'antd';
 import { MailOutlined, LockOutlined, KeyOutlined } from '@ant-design/icons';
 import { useState } from 'react';
+import Footer from '../../Components/Footer/Footer';
 
 const cx = classNames.bind(styles);
 
@@ -120,6 +121,9 @@ function ForgotPassword() {
                     </Form>
                 )}
             </div>
+            <footer>
+                <Footer />
+            </footer>
         </div>
     );
 }
