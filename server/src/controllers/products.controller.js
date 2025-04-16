@@ -6,6 +6,8 @@ const modelProducts = require('../models/products.model');
 const modelCategory = require('../models/category.model');
 const modelBuildPcCart = require('../models/buildPcCart.model');
 const modelUserWatchProduct = require('../models/userWatchProduct.model');
+const modelProductPreview = require('../models/productPreview');
+const modelUser = require('../models/users.model');
 
 class controllerProducts {
     async createProduct(req, res) {
@@ -177,13 +179,25 @@ class controllerProducts {
     async getProductById(req, res) {
         const { id } = req.query;
         const product = await modelProducts.findOne({ where: { id } });
-
         if (!product) {
             throw new BadRequestError('Product not found');
         }
+        const dataPreview = await modelProductPreview.findAll({ where: { productId: id } });
+        const data = await Promise.all(
+            dataPreview.map(async (item) => {
+                const user = await modelUser.findOne({ where: { id: item.userId } });
+                return {
+                    ...item,
+                    user: {
+                        id: user.id,
+                        name: user.fullName,
+                    },
+                };
+            }),
+        );
         new OK({
             message: 'Get product by id successfully',
-            metadata: product,
+            metadata: { product, dataPreview: data },
         }).send(res);
     }
 

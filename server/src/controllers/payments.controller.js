@@ -34,9 +34,6 @@ class PaymentsController {
                 where: { userId: id },
             });
 
-            // Generate one payment ID for all items
-
-            // Create payment records for each cart item
             const paymentPromises = dataCart.map((cartItem) => {
                 return modelPayments.create({
                     userId: id,
@@ -57,7 +54,7 @@ class PaymentsController {
             // Clear the cart after successful payment creation
             await modelCart.destroy({ where: { userId: id } });
 
-            new OK({ message: 'Thanh toán thanh cong' }).send(res);
+            new OK({ message: 'Thanh toán thanh cong', metadata: singlePaymentId }).send(res);
         }
 
         if (typePayment === 'MOMO') {

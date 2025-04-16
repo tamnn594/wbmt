@@ -2,9 +2,12 @@ import styles from './DetailProduct.module.scss';
 import classNames from 'classnames/bind';
 import Header from '../../Components/Header/Header';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
+import { useNavigate, useParams } from 'react-router-dom';
+import { requestAddToCart, requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
 import Footer from '../../Components/Footer/Footer';
+import { message, Rate } from 'antd';
+
+import dayjs from 'dayjs';
 
 const cx = classNames.bind(styles);
 
@@ -12,13 +15,15 @@ function DetailProduct() {
     const [quantity, setQuantity] = useState(1);
     const [selectedImage, setSelectedImage] = useState(0);
     const [products, setProducts] = useState({});
+    const [productPreview, setProductPreview] = useState([]);
 
     const { id } = useParams();
 
     useEffect(() => {
         const fetchData = async () => {
             const res = await requestGetProductById(id);
-            setProducts(res.metadata);
+            setProducts(res.metadata.product);
+            setProductPreview(res.metadata.dataPreview);
         };
         fetchData();
     }, [id]);
@@ -73,6 +78,34 @@ function DetailProduct() {
         };
         fetchData();
     }, []);
+
+    const onAddToCart = async () => {
+        const data = {
+            productId: id,
+            quantity: 1,
+        };
+        try {
+            await requestAddToCart(data);
+            message.success('Thêm vào giỏ hàng thành công');
+        } catch (error) {
+            message.error(error.response.data.message);
+        }
+    };
+
+    const navigate = useNavigate();
+
+    const onBuyNow = async () => {
+        const data = {
+            productId: id,
+            quantity: 1,
+        };
+        try {
+            await requestAddToCart(data);
+            navigate('/cart');
+        } catch (error) {
+            message.error(error.response.data.message);
+        }
+    };
 
     return (
         <div className={cx('wrapper')}>
@@ -138,13 +171,34 @@ function DetailProduct() {
                     </div>
 
                     <div className={cx('action-buttons')}>
-                        <button className={cx('buy-now')}>ĐẶT HÀNG</button>
-                        <button className={cx('add-to-cart')}>THÊM VÀO GIỎ</button>
+                        <button onClick={onBuyNow} className={cx('buy-now')}>
+                            ĐẶT HÀNG
+                        </button>
+                        <button onClick={onAddToCart} className={cx('add-to-cart')}>
+                            THÊM VÀO GIỎ
+                        </button>
                     </div>
                 </div>
             </div>
             <div className={cx('description')}>
                 <p dangerouslySetInnerHTML={{ __html: products.description }} />
+            </div>
+
+            <div className={cx('product-preview')}>
+                <h3>Đánh giá sản phẩm</h3>
+                <div>
+                    {productPreview.map((item) => (
+                        <div className={cx('product-preview-item')}>
+                            <img src="https://doanwebsite.com/assets/userNotFound-DUSu2NMF.png" alt="" />
+                            <div>
+                                <Rate disabled value={item.dataValues.rating} />
+                                <h4>{item.user.name}</h4>
+                                <p>{item.dataValues.content}</p>
+                                <span>{dayjs(item.dataValues.createdAt).format('HH:MM DD/MM/YYYY')}</span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
             <footer>
                 <Footer />

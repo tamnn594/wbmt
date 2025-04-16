@@ -57,8 +57,28 @@
     background: url('https://pcmarket.vn/static/assets/2021/images/home-box-title.png') no-repeat;
     color: white;
     height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
     h2 {
         padding-left: 10px;
         line-height: 60px;
+    }
+    button {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        color: #0090d0;
+        font-size: 15px;
+        border: 1px solid #0090d0;
+        &:hover {
+            background: #0090d0;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
     }
 }

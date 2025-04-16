@@ -13,6 +13,7 @@ import {
 } from '../../config/request';
 import { useStore } from '../../hooks/useStore';
 import Footer from '../../Components/Footer/Footer';
+import { useNavigate } from 'react-router-dom';
 
 const cx = classNames.bind(styles);
 
@@ -22,6 +23,8 @@ function Cart() {
         const res = await requestGetCart();
         setDataCart(res.metadata);
     };
+
+    const navigate = useNavigate();
 
     const totalPrice = useMemo(() => {
         return dataCart.reduce((total, item) => total + item.totalPrice, 0);
@@ -131,7 +134,7 @@ function Cart() {
         };
         const timeoutId = setTimeout(() => {
             fetchData();
-        }, 1000);
+        }, 500);
         return () => clearTimeout(timeoutId);
     }, [fullName, phone, address]);
 
@@ -150,7 +153,8 @@ function Cart() {
             };
             if (typePayment === 'COD') {
                 const res = await requestPayment(data);
-                console.log(res);
+                message.success('Đặt hàng thành công');
+                navigate(`/payment/${res.metadata}`);
             }
             if (typePayment === 'MOMO') {
                 const res = await requestPayment(data);

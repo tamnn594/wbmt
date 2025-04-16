@@ -12,6 +12,11 @@ export const requestGetCategory = async () => {
     return res.data.metadata;
 };
 
+export const requestCreateProductPreview = async (data) => {
+    const res = await request.post('/api/create-product-preview', data);
+    return res.data;
+};
+
 export const requestGetCartBuildPcUser = async () => {
     const res = await request.get('/api/get-cart-build-pc');
     return res.data.metadata;

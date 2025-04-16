@@ -33,8 +33,10 @@ function Category() {
     ];
 
     useEffect(() => {
+        window.scrollTo(0, 0);
         const fetchData = async () => {
             setLoading(true);
+
             try {
                 const params = {
                     id,
