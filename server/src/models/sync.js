@@ -7,6 +7,56 @@ const payments = require('./payments.model');
 const modelBuildPcCart = require('./buildPcCart.model');
 const userWatchProduct = require('./userWatchProduct.model');
 const productPreview = require('./productPreview');
+
+// Thiết lập các mối quan hệ giữa các model
+// User - ApiKey: Đã được định nghĩa trong apiKey.model.js
+// User.hasOne(apiKey, { foreignKey: 'userId' });
+// apiKey.belongsTo(User, { foreignKey: 'userId' });
+
+// Category - Products: One-to-Many (Một category có nhiều products)
+Category.hasMany(Product, { foreignKey: 'categoryId' });
+Product.belongsTo(Category, { foreignKey: 'categoryId' });
+
+// User - Cart: One-to-Many (Một user có nhiều items trong cart)
+User.hasMany(cart, { foreignKey: 'userId' });
+cart.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - Cart: One-to-Many (Một product có thể có nhiều lần trong nhiều cart)
+Product.hasMany(cart, { foreignKey: 'productId' });
+cart.belongsTo(Product, { foreignKey: 'productId' });
+
+// User - Payment: One-to-Many (Một user có nhiều payments)
+User.hasMany(payments, { foreignKey: 'userId' });
+payments.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - Payment: One-to-Many (Một product có thể được mua nhiều lần)
+Product.hasMany(payments, { foreignKey: 'productId' });
+payments.belongsTo(Product, { foreignKey: 'productId' });
+
+// User - BuildPcCart: One-to-Many (Một user có thể tạo nhiều PC build)
+User.hasMany(modelBuildPcCart, { foreignKey: 'userId' });
+modelBuildPcCart.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - BuildPcCart: One-to-Many (Một product có thể được sử dụng trong nhiều PC build)
+Product.hasMany(modelBuildPcCart, { foreignKey: 'productId' });
+modelBuildPcCart.belongsTo(Product, { foreignKey: 'productId' });
+
+// User - UserWatchProduct: One-to-Many (Một user có thể theo dõi nhiều product)
+User.hasMany(userWatchProduct, { foreignKey: 'userId' });
+userWatchProduct.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - UserWatchProduct: One-to-Many (Một product có thể được theo dõi bởi nhiều user)
+Product.hasMany(userWatchProduct, { foreignKey: 'productId' });
+userWatchProduct.belongsTo(Product, { foreignKey: 'productId' });
+
+// User - ProductPreview: One-to-Many (Một user có thể đánh giá nhiều product)
+User.hasMany(productPreview, { foreignKey: 'userId' });
+productPreview.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - ProductPreview: One-to-Many (Một product có thể có nhiều đánh giá)
+Product.hasMany(productPreview, { foreignKey: 'productId' });
+productPreview.belongsTo(Product, { foreignKey: 'productId' });
+
 const syncDatabase = async () => {
     try {
         await User.sync({ alter: true }); // Tạo bảng users trước
