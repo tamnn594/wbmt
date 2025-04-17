@@ -41,7 +41,7 @@ const products = connect.define(
             },
         },
         images: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: false,
             validate: {
                 notEmpty: true,

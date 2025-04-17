@@ -64,7 +64,7 @@ const syncDatabase = async () => {
         await User.sync({ alter: true }); // Tạo bảng users trước
         await apiKey.sync({ alter: false }); // Sau đó tạo bảng apiKey
         await Category.sync({ alter: false }); // Tạo bảng category trước
-        await Product.sync({ alter: false }); // Sau đó tạo bảng products
+        await Product.sync({ alter: true }); // Sau đó tạo bảng products
         await cart.sync({ alter: false });
         await payments.sync({ alter: false });
         await modelBuildPcCart.sync({ alter: false });
