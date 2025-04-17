@@ -18,8 +18,9 @@ const settings = {
     speed: 500,
     slidesToShow: 6,
     slidesToScroll: 1,
+    autoplay: true,             // Thêm dòng này
+    autoplaySpeed: 3000         // Và dòng này (3 giây chuyển 1 lần)
 };
-
 const cx = classNames.bind(styles);
 
 function HomePage() {
