@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layout, Menu } from 'antd';
 import { UserOutlined, ShoppingOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import classNames from 'classnames/bind';
 import styles from './Index.module.scss';
 import Header from '../../Components/Header/Header';
@@ -21,6 +21,14 @@ const cx = classNames.bind(styles);
 function Index() {
     const navigate = useNavigate();
     const [currentComponent, setCurrentComponent] = useState(<InfoUser />);
+
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        if (pathname === '/orders') {
+            setCurrentComponent(<ManagerOrder />);
+        }
+    }, [pathname]);
 
     const handleMenuClick = (key, component) => {
         if (key === 'logout') {

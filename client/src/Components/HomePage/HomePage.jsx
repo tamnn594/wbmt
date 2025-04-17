@@ -4,10 +4,13 @@ import SlideHome from './Components/SlideHome/SlideHome';
 
 import CardBody from '../CardBody/CardBody';
 import { useEffect, useState } from 'react';
-import { requestGetProductsByCategories } from '../../config/request';
+import { requestGetBlogs, requestGetProductHotSale, requestGetProductsByCategories } from '../../config/request';
 
 import Slider from 'react-slick';
 import { useNavigate } from 'react-router-dom';
+import { Row, Col, Card, Typography, Divider } from 'antd';
+
+const { Title, Paragraph } = Typography;
 
 const settings = {
     dots: true,
@@ -23,6 +26,20 @@ function HomePage() {
     const [category, setCategory] = useState([]);
     const [showBackToTop, setShowBackToTop] = useState(false);
 
+    const [productHotSale, setProductHotSale] = useState([]);
+
+    const [blogs, setBlogs] = useState([]);
+
+    const fetchBlogs = async () => {
+        const res = await requestGetBlogs();
+        setBlogs(res.metadata);
+    };
+
+    const fetchProductHotSale = async () => {
+        const res = await requestGetProductHotSale();
+        setProductHotSale(res);
+    };
+
     useEffect(() => {
         // Scroll to top when component mounts
         window.scrollTo(0, 0);
@@ -32,6 +49,8 @@ function HomePage() {
             setCategory(res.metadata);
         };
         fetchData();
+        fetchProductHotSale();
+        fetchBlogs();
 
         // Add scroll event listener
         const handleScroll = () => {
@@ -76,6 +95,23 @@ function HomePage() {
                 </div>
             </div>
 
+            <div className={cx('hot-sale')}>
+                <div>
+                    <img
+                        style={{ width: '20%', height: '50px' }}
+                        src="https://pcmarket.vn/static/assets/2021/images/hot-sale-cuoi-tuan-1.gif"
+                        alt=""
+                    />
+                </div>
+                <Slider {...settings}>
+                    {productHotSale.map((product) => (
+                        <div className={cx('hot-sale-item')}>
+                            <CardBody product={product} />
+                        </div>
+                    ))}
+                </Slider>
+            </div>
+
             <div className={cx('category-list')}>
                 {category.map((item) => (
                     <div>
@@ -94,6 +130,42 @@ function HomePage() {
                         </div>
                     </div>
                 ))}
+            </div>
+
+            <div className={cx('blogs-section')}>
+                <Divider>
+                    <Title level={2} style={{ textAlign: 'center', margin: '30px 0 20px' }}>
+                        Tin tức và Kết nối
+                    </Title>
+                </Divider>
+
+                <Row gutter={[24, 24]} style={{ marginTop: '20px' }}>
+                    {blogs.map((blog) => (
+                        <Col xs={24} sm={12} md={8} lg={6} key={blog.id}>
+                            <Card
+                                hoverable
+                                cover={
+                                    <img
+                                        src={blog.image}
+                                        alt={blog.title}
+                                        style={{ height: '200px', objectFit: 'cover' }}
+                                    />
+                                }
+                                onClick={() => navigate(`/blog/${blog.id}`)}
+                                className={cx('blog-card')}
+                            >
+                                <Card.Meta
+                                    title={blog.title}
+                                    description={
+                                        <Paragraph ellipsis={{ rows: 2 }}>
+                                            {blog.description || 'Xem chi tiết...'}
+                                        </Paragraph>
+                                    }
+                                />
+                            </Card>
+                        </Col>
+                    ))}
+                </Row>
             </div>
 
             {showBackToTop && (

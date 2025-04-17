@@ -10,14 +10,16 @@ import {
     MenuUnfoldOutlined,
     FileOutlined,
 } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import ManagerProduct from './Components/ManagerProducts/ManagerProduct';
 import DashBoard from './Components/DashBoard/DashBoard';
 import ManagerCategory from './Components/ManagerCategory/ManagerCategory';
 import ManagerOrder from './Components/ManagerOrder/ManagerOrder';
 import ManagerUser from './Components/ManagerUser/ManagerUser';
-
+import { requestAdmin } from '../../config/request';
+import { useNavigate } from 'react-router-dom';
+import ManagerBlogs from './Components/ManagerBlogs/ManagerBlogs';
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
 
@@ -25,6 +27,19 @@ function Admin() {
     const [collapsed, setCollapsed] = useState(false);
     const { token } = theme.useToken();
     const [selectedKey, setSelectedKey] = useState('home');
+
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const checkAdmin = async () => {
+            try {
+                await requestAdmin();
+            } catch (error) {
+                navigate('/');
+            }
+        };
+        checkAdmin();
+    }, []);
 
     const menuItems = [
         {
@@ -51,6 +66,11 @@ function Admin() {
             key: 'users',
             icon: <UserOutlined />,
             label: 'Quản lý người dùng',
+        },
+        {
+            key: 'blogs',
+            icon: <FileOutlined />,
+            label: 'Quản lý bài viết',
         },
     ];
 
@@ -80,6 +100,8 @@ function Admin() {
                 return <ManagerOrder />;
             case 'users':
                 return <ManagerUser />;
+            case 'blogs':
+                return <ManagerBlogs />;
             default:
                 return <DashBoard />;
         }

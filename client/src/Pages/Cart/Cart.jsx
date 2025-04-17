@@ -178,51 +178,54 @@ function Cart() {
             <main className={cx('main')}>
                 <div className={cx('container')}>
                     <Table dataSource={dataCart} columns={columns} pagination={false} />
+                    {dataCart.length > 0 && (
+                        <div className={cx('checkout-section')}>
+                            <Card title="THÔNG TIN NGƯỜI MUA" style={{ marginBottom: 16 }}>
+                                <Form layout="vertical">
+                                    <Form.Item label="Họ tên" required>
+                                        <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                                    </Form.Item>
+                                    <Form.Item label="SĐT" required>
+                                        <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+                                    </Form.Item>
 
-                    <div className={cx('checkout-section')}>
-                        <Card title="THÔNG TIN NGƯỜI MUA" style={{ marginBottom: 16 }}>
-                            <Form layout="vertical">
-                                <Form.Item label="Họ tên" required>
-                                    <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
-                                </Form.Item>
-                                <Form.Item label="SĐT" required>
-                                    <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
-                                </Form.Item>
+                                    <Form.Item label="Địa chỉ" required>
+                                        <Input.TextArea value={address} onChange={(e) => setAddress(e.target.value)} />
+                                    </Form.Item>
+                                    <Form.Item label="Ghi chú">
+                                        <Input.TextArea />
+                                    </Form.Item>
+                                </Form>
+                            </Card>
 
-                                <Form.Item label="Địa chỉ" required>
-                                    <Input.TextArea value={address} onChange={(e) => setAddress(e.target.value)} />
-                                </Form.Item>
-                                <Form.Item label="Ghi chú">
-                                    <Input.TextArea />
-                                </Form.Item>
-                            </Form>
-                        </Card>
-
-                        <Card title="TỔNG TIỀN">
-                            <Space direction="vertical" style={{ width: '100%' }}>
-                                <div className={cx('total-section')}>
-                                    <p>Tổng cộng: {totalPrice.toLocaleString()} đ</p>
-                                    <p>Giảm giá Voucher: 0 đ</p>
-                                    <p>Thành tiền: {totalPrice.toLocaleString()} đ</p>
-                                    <p>(Giá đã bao gồm VAT)</p>
-                                </div>
-
-                                <Checkbox>Tôi đã đọc và đồng ý với các Điều kiện giao dịch chung của website</Checkbox>
-
+                            <Card title="TỔNG TIỀN">
                                 <Space direction="vertical" style={{ width: '100%' }}>
-                                    <Button onClick={() => handlePayment('COD')} type="primary" block>
-                                        Thanh toán khi nhận hàng
-                                    </Button>
-                                    <Button onClick={() => handlePayment('MOMO')} type="default" block>
-                                        Thanh toán qua MOMO
-                                    </Button>
-                                    <Button onClick={() => handlePayment('VNPAY')} type="primary" block>
-                                        Thanh toán qua VNPAY
-                                    </Button>
+                                    <div className={cx('total-section')}>
+                                        <p>Tổng cộng: {totalPrice.toLocaleString()} đ</p>
+                                        <p>Giảm giá Voucher: 0 đ</p>
+                                        <p>Thành tiền: {totalPrice.toLocaleString()} đ</p>
+                                        <p>(Giá đã bao gồm VAT)</p>
+                                    </div>
+
+                                    <Checkbox>
+                                        Tôi đã đọc và đồng ý với các Điều kiện giao dịch chung của website
+                                    </Checkbox>
+
+                                    <Space direction="vertical" style={{ width: '100%' }}>
+                                        <Button onClick={() => handlePayment('COD')} type="primary" block>
+                                            Thanh toán khi nhận hàng
+                                        </Button>
+                                        <Button onClick={() => handlePayment('MOMO')} type="default" block>
+                                            Thanh toán qua MOMO
+                                        </Button>
+                                        <Button onClick={() => handlePayment('VNPAY')} type="primary" block>
+                                            Thanh toán qua VNPAY
+                                        </Button>
+                                    </Space>
                                 </Space>
-                            </Space>
-                        </Card>
-                    </div>
+                            </Card>
+                        </div>
+                    )}
                 </div>
             </main>
             <footer>

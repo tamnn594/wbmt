@@ -5,11 +5,39 @@ const request = axios.create({
     withCredentials: true,
 });
 
-export default request;
+export const requestGetProductSearch = async (params) => {
+    const res = await request.get('/api/get-product-search', { params });
+    return res.data;
+};
+
+export const requestResetPassword = async (data) => {
+    const res = await request.post('/api/reset-password', data);
+    return res.data;
+};
+
+export const requestForgotPassword = async (data) => {
+    const res = await request.post('/api/forgot-password', data);
+    return res.data;
+};
 
 export const requestGetCategory = async () => {
     const res = await request.get('/api/get-all-category');
     return res.data.metadata;
+};
+
+export const requestGetCategoryByComponentTypes = async (params = {}) => {
+    const res = await request.get('/api/get-category-by-component-types', { params });
+    return res.data.metadata;
+};
+
+export const requestGetProductHotSale = async () => {
+    const res = await request.get('/api/get-product-hot-sale');
+    return res.data.metadata;
+};
+
+export const requestAdmin = async () => {
+    const res = await request.get('/api/admin');
+    return res.data;
 };
 
 export const requestCreateProductPreview = async (data) => {
@@ -245,8 +273,37 @@ export const requestGetCartBuildPc = async () => {
     return res.data;
 };
 
+export const requestGetOrderStats = async () => {
+    const res = await request.get('/api/get-order-stats');
+    return res.data;
+};
+
 export const requestAddToCartBuildPcToCart = async (data) => {
     const res = await request.post('/api/add-to-cart-build-pc', data);
+    return res.data;
+};
+
+export const requestGetBlogs = async () => {
+    const res = await request.get('/api/get-blogs');
+    return res.data;
+};
+
+export const requestCreateBlog = async (data) => {
+    const res = await request.post('/api/create-blog', data);
+    return res.data;
+};
+
+export const requestDeleteBlog = async (id) => {
+    const res = await request.delete('/api/delete-blog', {
+        params: { id },
+    });
+    return res.data;
+};
+
+export const requestGetBlogById = async (id) => {
+    const res = await request.get('/api/get-blog-by-id', {
+        params: { id },
+    });
     return res.data;
 };
 

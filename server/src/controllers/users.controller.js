@@ -3,16 +3,21 @@ const modelApiKey = require('../models/apiKey.model');
 const modelProduct = require('../models/products.model');
 const modelPayment = require('../models/payments.model');
 const modelUserWatch = require('../models/userWatchProduct.model');
+const modelOtp = require('../models/otp.model');
+
 const { Op } = require('sequelize');
 
 const { BadUserRequestError } = require('../core/error.response');
 const { OK } = require('../core/success.response');
 const { createApiKey, createRefreshToken, createToken, verifyToken } = require('../services/tokenServices');
 const { BadRequestError } = require('../core/error.response');
+const sendMailForgotPassword = require('../utils/sendMailForgotPassword');
 
 const bcrypt = require('bcrypt');
 const CryptoJS = require('crypto-js');
 const { jwtDecode } = require('jwt-decode');
+const jwt = require('jsonwebtoken');
+const otpGenerator = require('otp-generator');
 
 require('dotenv').config();
 
@@ -173,18 +178,14 @@ class controllerUser {
 
     async updateInfoUser(req, res) {
         const { id } = req.user;
-        const { fullName, address, phone, email } = req.body;
+        const { fullName, address, phone } = req.body;
 
         const user = await modelUser.findOne({ where: { id } });
 
         if (!user) {
             throw new BadRequestError('Không tìm thấy tài khoản');
         }
-        const findEmail = await modelUser.findOne({ where: { email } });
-        if (findEmail) {
-            throw new BadRequestError('Email đã tồn tại');
-        }
-        await user.update({ fullName, address, phone, email });
+        await user.update({ fullName, address, phone });
 
         new OK({ message: 'Cập nhật thông tin tài khoản thành cong' }).send(res);
     }
@@ -326,6 +327,161 @@ class controllerUser {
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
+        }
+    }
+
+    async getOrderStats(req, res) {
+        try {
+            const { Op } = require('sequelize');
+            const modelPayment = require('../models/payments.model');
+
+            // Get the current date
+            const today = new Date();
+            today.setHours(23, 59, 59, 999);
+
+            // Get date 7 days ago
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+            sevenDaysAgo.setHours(0, 0, 0, 0);
+
+            // Generate an array of dates for the last 7 days
+            const dateArray = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(sevenDaysAgo);
+                date.setDate(date.getDate() + i);
+                dateArray.push(date);
+            }
+
+            // Get orders for the last 7 days
+            const orders = await modelPayment.findAll({
+                attributes: [
+                    [modelPayment.sequelize.fn('DATE', modelPayment.sequelize.col('createdAt')), 'date'],
+                    [modelPayment.sequelize.fn('COUNT', modelPayment.sequelize.col('id')), 'count'],
+                ],
+                where: {
+                    createdAt: {
+                        [Op.between]: [sevenDaysAgo, today],
+                    },
+                },
+                group: [modelPayment.sequelize.fn('DATE', modelPayment.sequelize.col('createdAt'))],
+                order: [[modelPayment.sequelize.fn('DATE', modelPayment.sequelize.col('createdAt')), 'ASC']],
+            });
+
+            // Format the results with all 7 days, including days with zero orders
+            const formattedResults = dateArray.map((date) => {
+                const dateStr = date.toISOString().split('T')[0];
+                const orderData = orders.find((order) => order.getDataValue('date') === dateStr);
+                return {
+                    date: dateStr,
+                    count: orderData ? parseInt(orderData.getDataValue('count')) : 0,
+                };
+            });
+
+            new OK({
+                message: 'Order statistics retrieved successfully',
+                metadata: formattedResults,
+            }).send(res);
+        } catch (error) {
+            console.error('Order stats error:', error);
+            throw error;
+        }
+    }
+
+    async forgotPassword(req, res) {
+        try {
+            const { email } = req.body;
+            if (!email) {
+                throw new BadUserRequestError('Vui lòng nhập email');
+            }
+
+            const user = await modelUser.findOne({ where: { email } });
+            if (!user) {
+                throw new BadUserRequestError('Email không tồn tại');
+            }
+
+            const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '15m' });
+            const otp = await otpGenerator.generate(6, {
+                digits: true,
+                lowerCaseAlphabets: false,
+                upperCaseAlphabets: false,
+                specialChars: false,
+            });
+
+            const saltRounds = 10;
+
+            bcrypt.hash(otp, saltRounds, async function (err, hash) {
+                if (err) {
+                    console.error('Error hashing OTP:', err);
+                } else {
+                    await modelOtp.create({
+                        email: user.email,
+                        otp: hash,
+                    });
+                    await sendMailForgotPassword(email, otp);
+
+                    return res
+                        .setHeader('Set-Cookie', [
+                            `tokenResetPassword=${token};  Secure; Max-Age=300; Path=/; SameSite=Strict`,
+                        ])
+                        .status(200)
+                        .json({ message: 'Gửi thành công !!!' });
+                }
+            });
+        } catch (error) {
+            console.error('Error forgot password:', error);
+            return res.status(500).json({ message: 'Có lỗi xảy ra' });
+        }
+    }
+
+    async resetPassword(req, res) {
+        try {
+            const token = req.cookies.tokenResetPassword;
+            const { otp, newPassword } = req.body;
+
+            if (!token) {
+                throw new BadUserRequestError('Vui lòng gửi yêu cầu quên mật khẩu');
+            }
+
+            const decode = jwt.verify(token, process.env.JWT_SECRET);
+            if (!decode) {
+                throw new BadUserRequestError('Sai mã OTP hoặc đã hết hạn, vui lòng lấy OTP mới');
+            }
+
+            const findOTP = await modelOtp.findOne({
+                where: { email: decode.email },
+                order: [['createdAt', 'DESC']],
+            });
+            if (!findOTP) {
+                throw new BadUserRequestError('Sai mã OTP hoặc đã hết hạn, vui lòng lấy OTP mới');
+            }
+
+            // So sánh OTP
+            const isMatch = await bcrypt.compare(otp, findOTP.otp);
+            if (!isMatch) {
+                throw new BadUserRequestError('Sai mã OTP hoặc đã hết hạn, vui lòng lấy OTP mới');
+            }
+
+            // Hash mật khẩu mới
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+            // Tìm người dùng
+            const findUser = await modelUser.findOne({ where: { email: decode.email } });
+            if (!findUser) {
+                throw new BadUserRequestError('Người dùng không tồn tại');
+            }
+
+            // Cập nhật mật khẩu mới
+            findUser.password = hashedPassword;
+            await findUser.save();
+
+            // Xóa OTP sau khi đặt lại mật khẩu thành công
+            await modelOtp.destroy({ where: { email: decode.email } });
+            res.clearCookie('tokenResetPassword');
+            return res.status(200).json({ message: 'Đặt lại mật khẩu thành công' });
+        } catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: 'Có lỗi xảy ra, vui lòng liên hệ ADMIN !!' });
         }
     }
 }

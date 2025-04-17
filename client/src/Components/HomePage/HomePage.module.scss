@@ -43,6 +43,21 @@
     grid-column: 5 / 7;
 }
 
+.blog-item {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.blogs-section {
+    margin-bottom: 10px;
+}
+
 // Thêm style cho category-list
 .category-list {
     margin-top: 20px;
@@ -51,6 +66,17 @@
         margin: 10px 0;
         font-size: 1.5rem;
     }
+}
+
+.hot-sale-item {
+    margin-top: 10px;
+}
+
+.hot-sale {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(90deg, #e23459, #c44069, #a04f7c, #6c6497, #3879b3, #0b8cca, #0190d0);
+    border-radius: 10px;
 }
 
 .category-item {

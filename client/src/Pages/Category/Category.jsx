@@ -8,6 +8,7 @@ import { requestGetProductCategory } from '../../config/request';
 
 import CardBody from '../../Components/CardBody/CardBody';
 import Footer from '../../Components/Footer/Footer';
+import CategoryComponentFilter from '../../Components/CategoryComponentFilter/CategoryComponentFilter';
 
 const { Content } = Layout;
 const { Search } = Input;
@@ -22,6 +23,7 @@ function Category() {
         search: '',
         priceRange: [0, 100000000],
         componentType: [],
+        componentIds: [],
         sort: 'newest',
     });
 
@@ -45,6 +47,12 @@ function Category() {
                     maxPrice: filters.priceRange[1],
                     sort: filters.sort,
                 };
+
+                // Thêm các productIds nếu có
+                if (filters.componentIds.length > 0) {
+                    params.productIds = filters.componentIds.join(',');
+                }
+
                 const res = await requestGetProductCategory(params);
                 setProducts(res.metadata);
             } catch (error) {
@@ -58,6 +66,10 @@ function Category() {
         const timeoutId = setTimeout(fetchData, 500);
         return () => clearTimeout(timeoutId);
     }, [id, filters]);
+
+    const handleComponentPartChange = (productIds) => {
+        setFilters({ ...filters, componentIds: productIds });
+    };
 
     return (
         <Layout className={cx('wrapper')}>
@@ -100,6 +112,8 @@ function Category() {
                                 />
                             </div>
                         </Card>
+
+                        <CategoryComponentFilter onChange={handleComponentPartChange} categoryId={id} />
                     </Col>
 
                     {/* Product list */}

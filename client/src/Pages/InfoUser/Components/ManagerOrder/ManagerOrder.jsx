@@ -185,6 +185,8 @@ function ManagerOrder() {
                             </Button>
                         ))}
                     </Space>
+                ) : record.status.toLowerCase() === 'cancelled' ? (
+                    <Tag color="red">Đã hủy</Tag>
                 ) : null,
         },
     ];

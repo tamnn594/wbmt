@@ -6,10 +6,10 @@ const { asyncHandler } = require('../auth/checkAuth');
 
 const controllerProducts = require('../controllers/products.controller');
 
-router.post('/api/create-product', asyncHandler(controllerProducts.createProduct));
+router.post('/api/create-product', authAdmin, asyncHandler(controllerProducts.createProduct));
 router.get('/api/get-products', asyncHandler(controllerProducts.getProducts));
-router.post('/api/update-product', asyncHandler(controllerProducts.updateProduct));
-router.delete('/api/delete-product', asyncHandler(controllerProducts.deleteProduct));
+router.post('/api/update-product', authAdmin, asyncHandler(controllerProducts.updateProduct));
+router.delete('/api/delete-product', authAdmin, asyncHandler(controllerProducts.deleteProduct));
 
 router.get('/api/get-products-by-categories', asyncHandler(controllerProducts.getProductsByCategories));
 router.get('/api/get-product-by-id', asyncHandler(controllerProducts.getProductById));
@@ -27,5 +27,9 @@ router.post('/api/create-product-watch', authUser, asyncHandler(controllerProduc
 router.get('/api/get-product-watch', authUser, asyncHandler(controllerProducts.getProductWatch));
 
 router.get('/api/get-product-by-id-category', asyncHandler(controllerProducts.getProductByIdCategory));
+
+router.get('/api/get-product-hot-sale', asyncHandler(controllerProducts.getProductHotSale));
+
+router.get('/api/get-product-search', asyncHandler(controllerProducts.getProductSearch));
 
 module.exports = router;

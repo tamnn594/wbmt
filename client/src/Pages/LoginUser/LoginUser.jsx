@@ -22,11 +22,7 @@ function LoginUser() {
             navigate('/');
             message.success('Đăng nhập thành công!');
         } catch (error) {
-            if (error.response && error.response.data && error.response.data.message) {
-                message.error(error.response.data.message);
-            } else {
-                message.error('Đăng nhập thất bại. Vui lòng thử lại!');
-            }
+            message.error('Tài khoản hoặc mật khẩu không chính xác');
         }
     };
 
@@ -85,7 +81,14 @@ function LoginUser() {
                     </Form.Item>
 
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" className={cx('login-button')} size="large" block>
+                        <Button
+                            onClick={onFinish}
+                            type="primary"
+                            htmlType="submit"
+                            className={cx('login-button')}
+                            size="large"
+                            block
+                        >
                             Đăng nhập
                         </Button>
                     </Form.Item>
@@ -97,7 +100,9 @@ function LoginUser() {
                     <div className={cx('form-footer')}>
                         <Row justify="space-between" align="middle">
                             <Col>
-                                <Link className={cx('forgot-password')}>Quên mật khẩu?</Link>
+                                <Link to="/forgot-password" className={cx('forgot-password')}>
+                                    Quên mật khẩu?
+                                </Link>
                             </Col>
                             <Col>
                                 <span className={cx('register-text')}>

@@ -5,6 +5,7 @@ import { Form, Input, Button, message } from 'antd';
 import { MailOutlined, LockOutlined, KeyOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import Footer from '../../Components/Footer/Footer';
+import { requestForgotPassword, requestResetPassword } from '../../config/request';
 
 const cx = classNames.bind(styles);
 
@@ -14,8 +15,7 @@ function ForgotPassword() {
 
     const handleSendEmail = async (values) => {
         try {
-            // Gọi API gửi email ở đây
-            console.log('Send email to:', values.email);
+            await requestForgotPassword(values);
             message.success('Mã OTP đã được gửi đến email của bạn!');
             setIsEmailSent(true);
         } catch (error) {
@@ -25,10 +25,11 @@ function ForgotPassword() {
 
     const handleResetPassword = async (values) => {
         try {
-            // Gọi API reset password ở đây
-            console.log('Reset password:', values);
+            await requestResetPassword(values);
             message.success('Đặt lại mật khẩu thành công!');
-            // Chuyển hướng về trang đăng nhập
+            setTimeout(() => {
+                navigate('/login');
+            }, 1000);
         } catch (error) {
             message.error('Có lỗi xảy ra. Vui lòng thử lại!');
         }

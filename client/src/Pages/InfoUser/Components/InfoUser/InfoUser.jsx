@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Form, Input, Button, Card, Select, message } from 'antd';
 import styles from './InfoUser.module.scss';
 import classNames from 'classnames/bind';
@@ -16,7 +16,6 @@ function InfoUser() {
         try {
             const data = {
                 fullName: values.fullName,
-                email: values.email,
                 address: values.address,
                 phone: values.phone,
             };
@@ -27,6 +26,15 @@ function InfoUser() {
             message.error('Có lỗi xảy ra khi cập nhật thông tin!');
         }
     };
+
+    useEffect(() => {
+        form.setFieldsValue({
+            fullName: dataUser?.fullName,
+            email: dataUser?.email,
+            address: dataUser.address,
+            phone: dataUser.phone,
+        });
+    }, [dataUser]);
 
     return (
         <Card title="Cập nhật thông tin cá nhân" className={cx('info-card')}>
@@ -61,7 +69,7 @@ function InfoUser() {
                             { type: 'email', message: 'Email không hợp lệ!' },
                         ]}
                     >
-                        <Input />
+                        <Input disabled value={dataUser?.email} />
                     </Form.Item>
                 </div>
 

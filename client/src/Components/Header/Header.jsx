@@ -2,12 +2,21 @@ import classNames from 'classnames/bind';
 import styles from './Header.module.scss';
 import { useEffect, useState } from 'react';
 
-import { requestGetCategory, requestLogout } from '../../config/request';
+import { requestGetCategory, requestGetProductSearch, requestLogout } from '../../config/request';
 
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../../hooks/useStore';
 import { Avatar, Dropdown } from 'antd';
-import { UserOutlined, ShoppingOutlined, LogoutOutlined, WindowsOutlined } from '@ant-design/icons';
+import {
+    UserOutlined,
+    ShoppingOutlined,
+    LogoutOutlined,
+    WindowsOutlined,
+    SearchOutlined,
+    PhoneOutlined,
+} from '@ant-design/icons';
+
+import useDebounce from '../../hooks/useDebounce';
 
 const cx = classNames.bind(styles);
 
@@ -52,6 +61,27 @@ function Header() {
         },
     ];
 
+    const [selectedCategory, setSelectedCategory] = useState(null);
+
+    const handleNavigate = () => {
+        Navigate(`/category/${selectedCategory}`);
+    };
+
+    const [search, setSearch] = useState('');
+
+    const debounceSearch = useDebounce(search, 500);
+    const [productSearch, setProductSearch] = useState([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const res = await requestGetProductSearch({ search: debounceSearch });
+            setProductSearch(res.metadata);
+        };
+        if (debounceSearch) {
+            fetchData();
+        }
+    }, [debounceSearch]);
+
     return (
         <div className={cx('wrapper')}>
             <div className={cx('inner')}>
@@ -61,8 +91,46 @@ function Header() {
                     </div>
                 </Link>
 
-                <div>
-                    <input type="text" placeholder="Tìm kiếm sản phẩm..." />
+                <div className={cx('search-container')}>
+                    <select name="" id="" onChange={(e) => setSelectedCategory(e.target.value)}>
+                        {category.map((item) => (
+                            <option value={item.id}>{item.name}</option>
+                        ))}
+                    </select>
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm sản phẩm..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        onBlur={() => {
+                            setTimeout(() => {
+                                setProductSearch([]);
+                            }, 1000);
+                            setSearch('');
+                        }}
+                    />
+                    <button onClick={handleNavigate}>
+                        <SearchOutlined />
+                    </button>
+                    {debounceSearch && (
+                        <div className={cx('search-result')}>
+                            <ul style={{ width: '100%' }}>
+                                {productSearch.length === 0 ? (
+                                    <li>Không tìm thấy sản phẩm</li>
+                                ) : (
+                                    productSearch.map((item) => (
+                                        <li key={item.id} onClick={() => Navigate(`/products/${item.id}`)}>
+                                            <img src={item.images.split(',')[0]} alt="" />
+                                            <div>
+                                                <h3>{item.name}</h3>
+                                                <p>{item.price.toLocaleString('vi-VN')} VNĐ</p>
+                                            </div>
+                                        </li>
+                                    ))
+                                )}
+                            </ul>
+                        </div>
+                    )}
                 </div>
                 {!dataUser.id ? (
                     <div className={cx('auth-buttons')}>
@@ -75,6 +143,12 @@ function Header() {
                     </div>
                 ) : (
                     <div className={cx('user-menu')}>
+                        <div>
+                            <Link to="/contact" className={cx('cart-button')}>
+                                <WindowsOutlined style={{ fontSize: '24px' }} />
+                                Tư vấn build pc
+                            </Link>
+                        </div>
                         <div className={cx('cart-menu')}>
                             <Link to="/buildpc" className={cx('cart-button')}>
                                 <WindowsOutlined style={{ fontSize: '24px' }} />

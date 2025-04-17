@@ -1,10 +1,25 @@
-import { Button, Card, Row, Col, Typography, Modal, Table, Image, Tag, InputNumber } from 'antd';
+import {
+    Button,
+    Card,
+    Row,
+    Col,
+    Typography,
+    Modal,
+    Table,
+    Image,
+    Tag,
+    InputNumber,
+    Input,
+    Select,
+    Space,
+    message,
+} from 'antd';
 import { useState, useEffect } from 'react';
 import Footer from '../../Components/Footer/Footer';
 import classNames from 'classnames/bind';
 import styles from './BuildPc.module.scss';
 import Header from '../../Components/Header/Header';
-import { DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import {
     requestAddToCartBuildPc,
     requestFindProductComponent,
@@ -13,9 +28,11 @@ import {
     requestUpdateQuantityCartBuildPc,
     requestAddToCartBuildPcToCart,
 } from '../../config/request';
+import { useNavigate } from 'react-router-dom';
 
 const cx = classNames.bind(styles);
 const { Title } = Typography;
+const { Option } = Select;
 
 function BuildPc() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,6 +40,9 @@ function BuildPc() {
     const [selectedComponents, setSelectedComponents] = useState({});
     const [quantities, setQuantities] = useState({});
     const [componentProducts, setComponentProducts] = useState([]);
+    const [searchText, setSearchText] = useState('');
+    const [sortOrder, setSortOrder] = useState(null);
+    const [filteredProducts, setFilteredProducts] = useState([]);
 
     const [totalPrice, setTotalPrice] = useState(0);
 
@@ -59,6 +79,25 @@ function BuildPc() {
         }
     }, [currentComponent]);
 
+    useEffect(() => {
+        // Apply search and sorting to products
+        let result = [...componentProducts];
+
+        // Apply search
+        if (searchText) {
+            result = result.filter((product) => product.name.toLowerCase().includes(searchText.toLowerCase()));
+        }
+
+        // Apply sorting
+        if (sortOrder === 'ascend') {
+            result = result.sort((a, b) => a.price - b.price);
+        } else if (sortOrder === 'descend') {
+            result = result.sort((a, b) => b.price - a.price);
+        }
+
+        setFilteredProducts(result);
+    }, [componentProducts, searchText, sortOrder]);
+
     const fetchComponentProducts = async (componentType) => {
         try {
             const response = await requestFindProductComponent(componentType);
@@ -86,6 +125,9 @@ function BuildPc() {
             title: 'Giá',
             dataIndex: 'price',
             key: 'price',
+            sorter: true,
+            sortOrder: sortOrder,
+            render: (price) => price.toLocaleString() + ' đ',
         },
         {
             title: 'Thao tác',
@@ -117,6 +159,8 @@ function BuildPc() {
     const handleOpenModal = (component) => {
         setCurrentComponent(component);
         setIsModalOpen(true);
+        setSearchText('');
+        setSortOrder(null);
     };
 
     const handleSelectProduct = async (product) => {
@@ -154,9 +198,33 @@ function BuildPc() {
         await fetchData();
     };
 
+    const handleSearch = (value) => {
+        setSearchText(value);
+    };
+
+    const handleSortChange = (value) => {
+        setSortOrder(value);
+    };
+
+    const handleTableChange = (pagination, filters, sorter) => {
+        if (sorter.order) {
+            setSortOrder(sorter.order);
+        } else {
+            setSortOrder(null);
+        }
+    };
+
+    const navigate = useNavigate();
+
     const handleAddToCart = async () => {
-        const res = await requestAddToCartBuildPcToCart();
-        console.log(res);
+        try {
+            await requestAddToCartBuildPcToCart();
+            navigate('/cart');
+            await fetchData();
+            message.success('Thêm vào giỏ hàng thành công');
+        } catch (error) {
+            console.log(error);
+        }
     };
 
     const openQuotation = () => {
@@ -279,7 +347,30 @@ function BuildPc() {
                     width={1000}
                     footer={null}
                 >
-                    <Table columns={columns} dataSource={componentProducts} pagination={false} />
+                    <Space style={{ marginBottom: 16 }}>
+                        <Input
+                            placeholder="Tìm kiếm sản phẩm"
+                            prefix={<SearchOutlined />}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            style={{ width: 300 }}
+                        />
+                        <Select
+                            placeholder="Sắp xếp theo giá"
+                            style={{ width: 150 }}
+                            onChange={handleSortChange}
+                            value={sortOrder}
+                        >
+                            <Option value="ascend">Giá từ thấp đến cao</Option>
+                            <Option value="descend">Giá từ cao đến thấp</Option>
+                            <Option value={null}>Mặc định</Option>
+                        </Select>
+                    </Space>
+                    <Table
+                        columns={columns}
+                        dataSource={filteredProducts.length > 0 ? filteredProducts : componentProducts}
+                        pagination={false}
+                        onChange={handleTableChange}
+                    />
                 </Modal>
             </main>
 

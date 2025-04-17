@@ -324,24 +324,10 @@ class controllerProducts {
     }
 
     async getProductByIdCategory(req, res) {
-        const { id, search, minPrice, maxPrice, sort } = req.query;
+        const { id, search, minPrice, maxPrice, sort, productIds } = req.query;
 
         let whereClause = { categoryId: id };
         let order = [];
-
-        // Thêm điều kiện tìm kiếm theo tên
-        if (search) {
-            whereClause.name = {
-                [Op.like]: `%${search}%`,
-            };
-        }
-
-        // Thêm điều kiện lọc theo giá
-        if (minPrice || maxPrice) {
-            whereClause.price = {};
-            if (minPrice) whereClause.price[Op.gte] = minPrice;
-            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
-        }
 
         // Xử lý sắp xếp
         switch (sort) {
@@ -358,6 +344,29 @@ class controllerProducts {
                 order.push(['createdAt', 'DESC']);
         }
 
+        // Thêm điều kiện tìm kiếm theo tên
+        if (search) {
+            whereClause.name = {
+                [Op.like]: `%${search}%`,
+            };
+        }
+
+        // Thêm điều kiện lọc theo giá
+        if (minPrice || maxPrice) {
+            whereClause.price = {};
+            if (minPrice) whereClause.price[Op.gte] = minPrice;
+            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
+        }
+
+        // Lọc theo ID sản phẩm cụ thể nếu có
+        if (productIds) {
+            const ids = productIds.split(',');
+            whereClause.id = {
+                [Op.in]: ids,
+            };
+        }
+
+        // Lấy danh sách sản phẩm
         const products = await modelProducts.findAll({
             where: whereClause,
             order,
@@ -374,6 +383,23 @@ class controllerProducts {
 
         new OK({
             message: 'Get product by id category successfully',
+            metadata: products,
+        }).send(res);
+    }
+
+    async getProductHotSale(req, res) {
+        const products = await modelProducts.findAll({ where: { discount: { [Op.gt]: 20 } } });
+        new OK({
+            message: 'Get product hot sale successfully',
+            metadata: products,
+        }).send(res);
+    }
+
+    async getProductSearch(req, res) {
+        const { search } = req.query;
+        const products = await modelProducts.findAll({ where: { name: { [Op.like]: `%${search}%` } } });
+        new OK({
+            message: 'Get product search successfully',
             metadata: products,
         }).send(res);
     }

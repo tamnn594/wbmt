@@ -1,6 +1,7 @@
 const modelCart = require('../models/cart.model');
 
 const modelProduct = require('../models/products.model');
+const modelProductComponent = require('../models/products.model');
 const buildPcCart = require('../models/buildPcCart.model');
 const { BadRequestError } = require('../core/error.response');
 const { Created, OK } = require('../core/success.response');
@@ -31,12 +32,12 @@ class controllerCart {
             throw new BadRequestError('Không tìm thấy sản phẩm');
         }
 
-        // Tính toán số lượng mới
-        const newQuantity = existingCartItem ? existingCartItem.quantity + quantity : quantity;
-
-        if (product?.stock < newQuantity) {
+        if (product?.stock < quantity) {
             throw new BadRequestError('Số lượng trong kho không đủ');
         }
+
+        // Tính toán số lượng mới
+        const newQuantity = existingCartItem ? existingCartItem.quantity + quantity : quantity;
 
         let totalPrice = 0;
         if (!isComponent) {
@@ -59,6 +60,14 @@ class controllerCart {
         } else {
             // Tạo mới nếu sản phẩm chưa có trong giỏ hàng
             cart = await modelCart.create({ userId: id, productId, quantity: newQuantity, totalPrice });
+        }
+
+        // Trừ số lượng sản phẩm trong kho
+        const newStock = product.stock - quantity;
+        if (!isComponent) {
+            await modelProduct.update({ stock: newStock }, { where: { id: productId } });
+        } else {
+            await modelProductComponent.update({ stock: newStock }, { where: { id: productId } });
         }
 
         new Created({ message: 'Add to cart successfully', metadata: cart }).send(res);
@@ -115,6 +124,34 @@ class controllerCart {
             throw new BadRequestError('Missing required fields');
         }
 
+        // Find the cart item before deleting to get the product and quantity
+        const cartItem = await modelCart.findOne({ where: { id: cartId } });
+
+        if (!cartItem) {
+            throw new BadRequestError('Không tìm thấy sản phẩm trong giỏ hàng');
+        }
+
+        // Get the product to update stock
+        let product = await modelProduct.findOne({ where: { id: cartItem.productId } });
+        let isComponent = false;
+
+        if (!product) {
+            product = await modelProductComponent.findOne({ where: { id: cartItem.productId } });
+            isComponent = true;
+        }
+
+        if (product) {
+            // Add the quantity back to stock
+            const newStock = product.stock + cartItem.quantity;
+
+            if (!isComponent) {
+                await modelProduct.update({ stock: newStock }, { where: { id: cartItem.productId } });
+            } else {
+                await modelProductComponent.update({ stock: newStock }, { where: { id: cartItem.productId } });
+            }
+        }
+
+        // Delete the cart item
         await modelCart.destroy({ where: { id: cartId } });
 
         new OK({ message: 'Xoá sản phẩm thành công' }).send(res);

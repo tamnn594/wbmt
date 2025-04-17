@@ -14,6 +14,70 @@
     gap: 10px;
 }
 
+.search-result {
+    position: absolute;
+    top: 105%;
+    left: 0;
+    width: 100%;
+    background-color: #fff;
+    padding: 10px;
+    height: fit-content;
+    max-height: 300px;
+    z-index: 999;
+    max-height: 300px;
+    overflow-y: auto;
+    li {
+        list-style: none;
+        display: flex;
+        gap: 10px;
+        padding-top: 10px;
+        img {
+            padding-left: 10px;
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        p {
+            font-size: 14px;
+            color: #ec1c24;
+            font-weight: 600;
+            padding-top: 3px;
+        }
+        &:hover {
+            background-color: #f0f0f0;
+            cursor: pointer;
+        }
+    }
+}
+
+.search-container {
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    select {
+        border: none;
+        outline: none;
+        font-size: 14px;
+        color: #000;
+        padding-left: 10px;
+    }
+    button {
+        border: none;
+        outline: none;
+        background-color: #004275;
+        padding: 10px 16px;
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+    }
+}
+
 .category-list {
     width: 90%;
     display: flex;

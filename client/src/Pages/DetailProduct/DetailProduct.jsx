@@ -28,37 +28,6 @@ function DetailProduct() {
         fetchData();
     }, [id]);
 
-    // Fake data
-    const product = {
-        id: '11661',
-        name: 'PC Gaming Hiệu Suất Cao ASL RTX 3060 12GB - i5 12400F ( All new - Bảo hành 36 tháng)',
-        price: 14880000,
-        originalPrice: 17990000,
-        discount: 3110000,
-        images: [
-            'https://pcmarket.vn/media/product/11661_dsc08240.jpg',
-            'https://pcmarket.vn/media/product/11661_dsc08300.jpg',
-            'https://pcmarket.vn/media/product/250_11661_dsc00797.jpg',
-        ],
-        specs: {
-            cpu: 'Intel Core i5-12400F (Upto 4.4Ghz, 6 nhân 12 luồng, 18MB Cache, 65W)',
-            mainboard: 'ASUS B760M-K PRIME D4',
-            ram: 'GEIL SPEAR EVO 16GB Bus 3200Mhz DDR4',
-            storage: 'OCPC MFL 300 512GB NVMe Gen 3x4',
-            gpu: 'ASL RTX 3060 LHR 12GB GDDR6',
-            case: 'XIGMATEK CUBI M BLACK',
-            power: 'AIGO VK650 - 650W (80 PLUS/ ACTIVE PFC/ SINGLE RAIL)',
-            cooler: 'JONSBO CR-1000 BLACK',
-        },
-        warranty: '36 Tháng',
-        upgradeOptions: {
-            cpu: ['i5 12400F', 'i5 13400F', 'i5 13500', 'i5 14500'],
-            ram: ['Ram 16GB', 'Ram 32GB( 16GB×2)'],
-            ssd: ['SSD 500GB', 'SSD 1TB'],
-            cooling: ['Tản nhiệt khí', 'Tản nhiệt nước AIO 240'],
-        },
-    };
-
     const handleIncrement = () => {
         setQuantity((prev) => prev + 1);
     };
@@ -82,7 +51,7 @@ function DetailProduct() {
     const onAddToCart = async () => {
         const data = {
             productId: id,
-            quantity: 1,
+            quantity,
         };
         try {
             await requestAddToCart(data);
@@ -97,7 +66,7 @@ function DetailProduct() {
     const onBuyNow = async () => {
         const data = {
             productId: id,
-            quantity: 1,
+            quantity,
         };
         try {
             await requestAddToCart(data);
@@ -113,10 +82,10 @@ function DetailProduct() {
             <div className={cx('container')}>
                 <div className={cx('product-images')}>
                     <div className={cx('main-image')}>
-                        <img src={products?.images?.split(',')[selectedImage]} alt={product.name} />
+                        <img src={products?.images?.split(',')[selectedImage]} />
                     </div>
                     <div className={cx('thumbnail-list')}>
-                        {product.images.map((image, index) => (
+                        {products?.images?.split(',').map((image, index) => (
                             <img
                                 key={index}
                                 src={image}
@@ -139,10 +108,6 @@ function DetailProduct() {
                         <span className={cx('discount')}>
                             Tiết kiệm: {((products?.price * products?.discount) / 100)?.toLocaleString()}đ
                         </span>
-                    </div>
-
-                    <div className={cx('warranty')}>
-                        <span>Bảo hành: {product.warranty}</span>
                     </div>
 
                     {products.componentType === 'pc' && (

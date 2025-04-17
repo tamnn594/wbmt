@@ -4,6 +4,7 @@ const categoryRoutes = require('./category.routes');
 const cartRoutes = require('./cart.routes');
 const paymentsRoutes = require('./payments.routes');
 const productPreviewRoutes = require('./productPreview.routes');
+const blogsRoutes = require('./blogs.routes');
 const multer = require('multer');
 const path = require('path');
 
@@ -28,6 +29,10 @@ function routes(app) {
     app.get('/api/dashboard', userRoutes);
     app.get('/api/get-users', userRoutes);
     app.post('/api/login-google', userRoutes);
+    app.get('/api/admin', userRoutes);
+    app.get('/api/get-order-stats', userRoutes);
+    app.post('/api/forgot-password', userRoutes);
+    app.post('/api/reset-password', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);
@@ -44,11 +49,15 @@ function routes(app) {
     app.post('/api/create-product-watch', productRoutes);
     app.get('/api/get-product-watch', productRoutes);
     app.get('/api/get-product-by-id-category', productRoutes);
+    app.get('/api/get-product-hot-sale', productRoutes);
+    app.get('/api/get-product-search', productRoutes);
+
     //// category
     app.post('/api/create-category', categoryRoutes);
     app.get('/api/get-all-category', categoryRoutes);
     app.delete('/api/delete-category', categoryRoutes);
     app.post('/api/update-category', categoryRoutes);
+    app.get('/api/get-category-by-component-types', categoryRoutes);
 
     //// cart
     app.post('/api/add-to-cart', cartRoutes);
@@ -70,6 +79,12 @@ function routes(app) {
 
     //// product preview
     app.post('/api/create-product-preview', productPreviewRoutes);
+
+    //// blogs
+    app.post('/api/create-blog', blogsRoutes);
+    app.get('/api/get-blogs', blogsRoutes);
+    app.delete('/api/delete-blog', blogsRoutes);
+    app.get('/api/get-blog-by-id', blogsRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;

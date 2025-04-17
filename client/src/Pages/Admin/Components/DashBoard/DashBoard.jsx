@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Card, Row, Col, Statistic, Table, Typography, Tag, Spin } from 'antd';
 import { UserOutlined, ShoppingCartOutlined, DollarOutlined, EyeOutlined } from '@ant-design/icons';
+import { Column } from '@ant-design/charts';
 import styles from './DashBoard.module.scss';
 import classNames from 'classnames/bind';
-import { requestDashboard } from '../../../../config/request';
+import { requestDashboard, requestGetOrderStats } from '../../../../config/request';
 
 const { Title } = Typography;
 const cx = classNames.bind(styles);
@@ -18,6 +19,7 @@ function DashBoard() {
     });
     const [recentOrders, setRecentOrders] = useState([]);
     const [topProducts, setTopProducts] = useState([]);
+    const [orderStats, setOrderStats] = useState([]);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -49,7 +51,17 @@ function DashBoard() {
             }
         };
 
+        const fetchOrderStats = async () => {
+            try {
+                const response = await requestGetOrderStats();
+                setOrderStats(response.metadata);
+            } catch (error) {
+                console.error('Error fetching order statistics:', error);
+            }
+        };
+
         fetchDashboardData();
+        fetchOrderStats();
     }, []);
 
     const orderColumns = [
@@ -130,6 +142,31 @@ function DashBoard() {
         },
     ];
 
+    // Chart configuration
+    const config = {
+        data: orderStats,
+        xField: 'date',
+        yField: 'count',
+        color: '#1890ff',
+        label: {
+            position: 'middle',
+            style: {
+                fill: '#FFFFFF',
+                opacity: 0.6,
+            },
+        },
+        xAxis: {
+            label: {
+                autoHide: true,
+                autoRotate: false,
+            },
+        },
+        meta: {
+            date: { alias: 'Ngày' },
+            count: { alias: 'Số đơn hàng' },
+        },
+    };
+
     if (loading) {
         return (
             <div className={cx('loading-container')}>
@@ -176,6 +213,15 @@ function DashBoard() {
                             value={statistics.totalWatching}
                             prefix={<EyeOutlined />}
                         />
+                    </Card>
+                </Col>
+            </Row>
+
+            {/* Biểu đồ đơn hàng 7 ngày gần đây */}
+            <Row gutter={[16, 16]} className={cx('order-chart')}>
+                <Col xs={24}>
+                    <Card title="Đơn hàng trong 7 ngày gần đây">
+                        <Column {...config} />
                     </Card>
                 </Col>
             </Row>

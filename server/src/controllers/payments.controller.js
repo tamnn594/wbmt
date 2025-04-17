@@ -244,7 +244,7 @@ class PaymentsController {
         const { orderId } = req.body;
         const payment = await modelPayments.findAll({ where: { userId: id, idPayment: orderId } });
         payment.map(async (item) => {
-            item.status = 'canceled';
+            item.status = 'cancelled';
             await item.save();
         });
         new OK({ message: 'Hủy đơn hàng thành công' }).send(res);

@@ -1,6 +1,8 @@
 const { BadRequestError } = require('../core/error.response');
 const { OK, Created } = require('../core/success.response');
 const modelCategory = require('../models/category.model');
+const modelProduct = require('../models/products.model');
+const { Op } = require('sequelize');
 
 class controllerCategory {
     async createCategory(req, res) {
@@ -45,6 +47,110 @@ class controllerCategory {
         }
         const result = await category.update({ name, image });
         new OK({ message: 'Thành công', metadata: result }).send(res);
+    }
+
+    async getCategoryByComponentTypes(req, res) {
+        const { categoryId } = req.query;
+
+        // Lấy sản phẩm theo danh mục nếu có
+        let whereClause = {};
+        if (categoryId) {
+            whereClause.categoryId = categoryId;
+        }
+
+        // Lấy tất cả các sản phẩm theo điều kiện
+        const products = await modelProduct.findAll({
+            where: whereClause,
+            attributes: [
+                'id',
+                'name',
+                'componentType',
+                'cpu',
+                'ram',
+                'gpu',
+                'storage',
+                'coolers',
+                'power',
+                'caseComputer',
+            ],
+        });
+
+        // Map để lưu tên linh kiện để đảm bảo không trùng lặp
+        const uniqueComponents = {
+            cpu: new Map(),
+            ram: new Map(),
+            vga: new Map(),
+            mainboard: new Map(),
+            ssd: new Map(),
+            hdd: new Map(),
+            power: new Map(),
+            cooler: new Map(),
+            case: new Map(),
+            monitor: new Map(),
+            keyboard: new Map(),
+            mouse: new Map(),
+            headset: new Map(),
+        };
+
+        // Phân tích từng sản phẩm để trích xuất thông tin linh kiện
+        products.forEach((product) => {
+            if (product.cpu) uniqueComponents.cpu.set(product.cpu, { name: product.cpu, productId: product.id });
+            if (product.ram) uniqueComponents.ram.set(product.ram, { name: product.ram, productId: product.id });
+            if (product.gpu) uniqueComponents.vga.set(product.gpu, { name: product.gpu, productId: product.id });
+
+            if (product.storage) {
+                if (product.storage.toLowerCase().includes('ssd')) {
+                    uniqueComponents.ssd.set(product.storage, { name: product.storage, productId: product.id });
+                } else if (product.storage.toLowerCase().includes('hdd')) {
+                    uniqueComponents.hdd.set(product.storage, { name: product.storage, productId: product.id });
+                }
+            }
+
+            if (product.coolers)
+                uniqueComponents.cooler.set(product.coolers, { name: product.coolers, productId: product.id });
+            if (product.power)
+                uniqueComponents.power.set(product.power, { name: product.power, productId: product.id });
+            if (product.caseComputer)
+                uniqueComponents.case.set(product.caseComputer, { name: product.caseComputer, productId: product.id });
+
+            // Nếu sản phẩm là một loại linh kiện cụ thể, thêm vào loại tương ứng
+            if (product.componentType && product.componentType !== 'pc') {
+                uniqueComponents[product.componentType].set(product.name, {
+                    name: product.name,
+                    productId: product.id,
+                });
+            }
+        });
+
+        // Chuyển đổi từ Map thành mảng kết quả
+        const result = [];
+        Object.entries(uniqueComponents).forEach(([type, components]) => {
+            if (components.size > 0) {
+                const typeComponents = [];
+                components.forEach((component, key) => {
+                    typeComponents.push({
+                        id: `${type}-${component.productId}`,
+                        name: key,
+                        type,
+                        productId: component.productId,
+                    });
+                });
+
+                // Chỉ thêm loại linh kiện nếu có ít nhất 1 linh kiện
+                if (typeComponents.length > 0) {
+                    result.push({
+                        type,
+                        label: type, // Đây có thể là tên tiếng Việt
+                        components: typeComponents,
+                    });
+                }
+            }
+        });
+
+        new OK({
+            message: 'Get component parts successfully',
+            metadata: result,
+        }).send(res);
     }
 }
 
