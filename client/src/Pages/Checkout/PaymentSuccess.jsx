@@ -132,7 +132,6 @@ function PaymentSuccess() {
                                 <div className={cx('product-details')}>
                                     <h3>{product.name}</h3>
                                     <p>Số lượng: {product.quantity}</p>
-                                    <p>Đơn giá: {product.price?.toLocaleString('vi-VN')}đ</p>
                                 </div>
                             </div>
                             {index < orderData.products.length - 1 && <Divider style={{ margin: '12px 0' }} />}

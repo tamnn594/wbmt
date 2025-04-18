@@ -28,4 +28,5 @@ export const publicRoutes = [
     { path: '/orders', component: <Index /> },
     { path: '/blog/:id', component: <DetailBlogs /> },
     { path: '/contact', component: <Contact /> },
+    { path: '/category', component: <Category /> },
 ];

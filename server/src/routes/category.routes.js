@@ -11,5 +11,6 @@ router.get('/api/get-all-category', asyncHandler(controllerCategory.getAllCatego
 router.delete('/api/delete-category', asyncHandler(controllerCategory.deleteCategory));
 router.post('/api/update-category', asyncHandler(controllerCategory.updateCategory));
 router.get('/api/get-category-by-component-types', asyncHandler(controllerCategory.getCategoryByComponentTypes));
+router.get('/api/get-all-products', asyncHandler(controllerCategory.getAllProductsWithFilters));
 
 module.exports = router;

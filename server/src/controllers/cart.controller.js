@@ -193,12 +193,32 @@ class controllerCart {
         new OK({ message: 'The product has been added to the cart' }).send(res);
     }
 
+    async deleteAllCartBuildPC(req, res) {
+        const { id } = req.user;
+        await buildPcCart.destroy({ where: { userId: id } });
+        new OK({ message: 'Xoá giỏ hàng thành công' }).send(res);
+    }
+
     async updateQuantity(req, res) {
         const { id } = req.user;
         const { productId, quantity } = req.body;
-        const totalPrice = quantity * (await modelProduct.findOne({ where: { id: productId } })).price;
+
+        // Lấy thông tin sản phẩm
+        const product = await modelProduct.findOne({ where: { id: productId } });
+
+        if (!product) {
+            throw new BadRequestError('Không tìm thấy sản phẩm');
+        }
+
+        // Tính giá sau khi áp dụng discount (nếu có)
+        const finalPrice = product.discount > 0 ? product.price * (1 - product.discount / 100) : product.price;
+
+        // Tính tổng tiền
+        const totalPrice = finalPrice * quantity;
+
+        // Cập nhật giỏ hàng
         await modelCart.update({ quantity, totalPrice }, { where: { userId: id, productId } });
-        new OK({ message: 'Cap nhap so luong' }).send(res);
+        new OK({ message: 'Cập nhật số lượng thành công' }).send(res);
     }
 
     async getCartBuildPc(req, res) {

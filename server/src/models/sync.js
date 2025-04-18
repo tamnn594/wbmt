@@ -9,6 +9,7 @@ const userWatchProduct = require('./userWatchProduct.model');
 const productPreview = require('./productPreview');
 const otp = require('./otp.model');
 const blogs = require('./blogs.model');
+const contact = require('./contact.model');
 
 // Thiết lập các mối quan hệ giữa các model
 // User - ApiKey: Đã được định nghĩa trong apiKey.model.js
@@ -64,7 +65,7 @@ const syncDatabase = async () => {
         await User.sync({ alter: true }); // Tạo bảng users trước
         await apiKey.sync({ alter: false }); // Sau đó tạo bảng apiKey
         await Category.sync({ alter: false }); // Tạo bảng category trước
-        await Product.sync({ alter: true }); // Sau đó tạo bảng products
+        await Product.sync({ alter: false }); // Sau đó tạo bảng products
         await cart.sync({ alter: false });
         await payments.sync({ alter: false });
         await modelBuildPcCart.sync({ alter: false });
@@ -72,6 +73,7 @@ const syncDatabase = async () => {
         await productPreview.sync({ alter: false });
         await otp.sync({ alter: false });
         await blogs.sync({ alter: false });
+        await contact.sync({ alter: false });
         console.log('✅ Database synchronized successfully!');
     } catch (error) {
         console.error('❌ Sync error:', error);

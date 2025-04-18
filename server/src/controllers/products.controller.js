@@ -79,7 +79,7 @@ class controllerProducts {
     }
 
     async getProducts(req, res) {
-        const products = await modelProducts.findAll();
+        const products = await modelProducts.findAll({ order: [['createdAt', 'DESC']] });
         new OK({
             message: 'Get products successfully',
             metadata: products,

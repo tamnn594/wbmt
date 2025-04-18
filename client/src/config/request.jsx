@@ -5,8 +5,28 @@ const request = axios.create({
     withCredentials: true,
 });
 
+export const requestGetContacts = async () => {
+    const res = await request.get('/api/get-contacts');
+    return res.data;
+};
+
 export const requestGetProductSearch = async (params) => {
     const res = await request.get('/api/get-product-search', { params });
+    return res.data;
+};
+
+export const requestCreateContact = async (data) => {
+    const res = await request.post('/api/create-contact', data);
+    return res.data;
+};
+
+export const requestDeleteAllCartBuildPC = async () => {
+    const res = await request.post('/api/delete-all-cart-build-pc');
+    return res.data;
+};
+
+export const requestGetAllProducts = async (params = {}) => {
+    const res = await request.get('/api/get-all-products', { params });
     return res.data;
 };
 

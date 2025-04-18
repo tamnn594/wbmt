@@ -4,7 +4,7 @@ import { Layout, Row, Col, Card, Input, Slider, Select, Empty, Spin } from 'antd
 import styles from './Category.module.scss';
 import Header from '../../Components/Header/Header';
 import { useParams } from 'react-router-dom';
-import { requestGetProductCategory } from '../../config/request';
+import { requestGetAllProducts, requestGetProductCategory, requestGetProducts } from '../../config/request';
 
 import CardBody from '../../Components/CardBody/CardBody';
 import Footer from '../../Components/Footer/Footer';
@@ -18,7 +18,6 @@ function Category() {
     const { id } = useParams();
 
     const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(false);
     const [filters, setFilters] = useState({
         search: '',
         priceRange: [0, 100000000],
@@ -26,6 +25,18 @@ function Category() {
         componentIds: [],
         sort: 'newest',
     });
+    const [loading, setLoading] = useState(false);
+    const [availableFilters, setAvailableFilters] = useState([]);
+
+    // Reset filters when category changes
+    useEffect(() => {
+        // Reset component IDs and available filters when changing category
+        setFilters((prev) => ({
+            ...prev,
+            componentIds: [],
+        }));
+        setAvailableFilters([]);
+    }, [id]);
 
     const sortOptions = [
         { value: 'newest', label: 'Mới nhất' },
@@ -41,7 +52,6 @@ function Category() {
 
             try {
                 const params = {
-                    id,
                     search: filters.search,
                     minPrice: filters.priceRange[0],
                     maxPrice: filters.priceRange[1],
@@ -53,8 +63,20 @@ function Category() {
                     params.productIds = filters.componentIds.join(',');
                 }
 
-                const res = await requestGetProductCategory(params);
-                setProducts(res.metadata);
+                if (id === 'all') {
+                    const res = await requestGetAllProducts(params);
+                    setProducts(res.metadata.products);
+
+                    // Lưu các bộ lọc đặc biệt nếu có
+                    if (res.metadata.filters) {
+                        setAvailableFilters(res.metadata.filters);
+                    }
+                } else {
+                    params.id = id;
+
+                    const res = await requestGetProductCategory(params);
+                    setProducts(res.metadata);
+                }
             } catch (error) {
                 console.error('Error fetching products:', error);
             } finally {
@@ -113,7 +135,12 @@ function Category() {
                             </div>
                         </Card>
 
-                        <CategoryComponentFilter onChange={handleComponentPartChange} categoryId={id} />
+                        <CategoryComponentFilter
+                            onChange={handleComponentPartChange}
+                            categoryId={id}
+                            filters={availableFilters}
+                            selectedIds={filters.componentIds}
+                        />
                     </Col>
 
                     {/* Product list */}

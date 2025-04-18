@@ -27,6 +27,7 @@ import {
     requestDeleteCartBuildPc,
     requestUpdateQuantityCartBuildPc,
     requestAddToCartBuildPcToCart,
+    requestDeleteAllCartBuildPC,
 } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
 
@@ -45,6 +46,7 @@ function BuildPc() {
     const [filteredProducts, setFilteredProducts] = useState([]);
 
     const [totalPrice, setTotalPrice] = useState(0);
+    const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
     const fetchData = async () => {
         const res = await requestGetCartBuildPc();
@@ -190,12 +192,33 @@ function BuildPc() {
     };
 
     const handleQuantityChange = async (productId, value) => {
+        // Kiểm tra giá trị hợp lệ trước khi cập nhật
+        if (!value || value <= 0) {
+            message.error('Số lượng không hợp lệ!');
+            return;
+        }
+
+        // Lấy thông tin sản phẩm từ selectedComponents
+        const component = Object.values(selectedComponents).find((item) => item.id === productId);
+
+        // Kiểm tra số lượng không vượt quá stock
+        if (component && value > component.stock) {
+            message.warning(`Số lượng không thể vượt quá ${component.stock} sản phẩm có sẵn trong kho!`);
+            return;
+        }
+
         const data = {
             productId,
             quantity: value,
         };
-        await requestUpdateQuantityCartBuildPc(data);
-        await fetchData();
+
+        try {
+            await requestUpdateQuantityCartBuildPc(data);
+            await fetchData();
+        } catch (error) {
+            console.error('Error updating quantity:', error);
+            message.error('Số lượng không vượt quá trong kho');
+        }
     };
 
     const handleSearch = (value) => {
@@ -231,6 +254,20 @@ function BuildPc() {
         window.open('/quotation', '_blank');
     };
 
+    const handleReset = async () => {
+        try {
+            await requestDeleteAllCartBuildPC();
+            setSelectedComponents({});
+            setQuantities({});
+            setTotalPrice(0);
+            setIsResetModalOpen(false);
+            message.success('Đã làm mới cấu hình máy tính');
+        } catch (error) {
+            console.error('Error resetting PC build:', error);
+            message.error('Không thể làm mới cấu hình');
+        }
+    };
+
     return (
         <div className={cx('wrapper')}>
             <header>
@@ -241,7 +278,9 @@ function BuildPc() {
                 <Card>
                     <Row justify="space-between" align="middle" className={cx('header')}>
                         <Title level={4}>XÂY DỰNG MÁY TÍNH</Title>
-                        <Button type="primary">LÀM MỚI</Button>
+                        <Button type="primary" onClick={() => setIsResetModalOpen(true)}>
+                            LÀM MỚI
+                        </Button>
                     </Row>
 
                     <div className={cx('description')}>
@@ -272,10 +311,7 @@ function BuildPc() {
                                                         {selectedComponents[component.type].price.toLocaleString()} VNĐ
                                                     </div>
                                                     <div className={cx('stock-status')}>
-                                                        Kho hàng:{' '}
-                                                        {selectedComponents[component.type].stock > 0
-                                                            ? 'Còn hàng'
-                                                            : 'Hết hàng'}
+                                                        Kho hàng: {selectedComponents[component.type].stock}
                                                     </div>
                                                 </div>
                                             </Col>
@@ -288,13 +324,36 @@ function BuildPc() {
                                             <Col>
                                                 <InputNumber
                                                     min={1}
-                                                    value={quantities[component.type] || 1}
-                                                    onChange={(value) =>
+                                                    value={quantities[component.type]}
+                                                    max={selectedComponents[component.type].stock}
+                                                    precision={0}
+                                                    parser={(value) => {
+                                                        const parsed = parseInt(value, 10);
+                                                        if (isNaN(parsed)) return 1;
+                                                        return Math.min(
+                                                            parsed,
+                                                            selectedComponents[component.type].stock,
+                                                        );
+                                                    }}
+                                                    formatter={(value) => {
+                                                        if (value > selectedComponents[component.type].stock) {
+                                                            return selectedComponents[component.type].stock.toString();
+                                                        }
+                                                        return value.toString();
+                                                    }}
+                                                    onChange={(value) => {
+                                                        // Đảm bảo giá trị không vượt quá stock
+                                                        const validValue = Math.min(
+                                                            value || 1,
+                                                            selectedComponents[component.type].stock,
+                                                        );
+
                                                         handleQuantityChange(
                                                             selectedComponents[component.type].id,
-                                                            value,
-                                                        )
-                                                    }
+                                                            validValue,
+                                                        );
+                                                    }}
+                                                    style={{ width: 70 }}
                                                 />
                                             </Col>
                                             <Col>
@@ -371,6 +430,27 @@ function BuildPc() {
                         pagination={false}
                         onChange={handleTableChange}
                     />
+                </Modal>
+
+                <Modal
+                    title="LÀM MỚI"
+                    open={isResetModalOpen}
+                    onCancel={() => setIsResetModalOpen(false)}
+                    footer={[
+                        <Button key="cancel" onClick={() => setIsResetModalOpen(false)}>
+                            HỦY
+                        </Button>,
+                        <Button key="confirm" type="primary" onClick={handleReset}>
+                            XÁC NHẬN
+                        </Button>,
+                    ]}
+                >
+                    <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                        <div style={{ fontSize: '24px', marginBottom: '10px' }}>
+                            <span style={{ color: '#1890ff', marginRight: '10px' }}>⚠️</span>
+                        </div>
+                        <p>Cảnh báo: Toàn bộ linh kiện của bộ PC hiện tại sẽ bị xóa đi</p>
+                    </div>
                 </Modal>
             </main>
 

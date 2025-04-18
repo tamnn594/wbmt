@@ -13,10 +13,13 @@ const crypto = require('crypto');
 const { VNPay, ignoreLogger, ProductCode, VnpLocale, dateFormat } = require('vnpay');
 
 function generatePayID() {
-    return `PAY${Date.now()}`;
+    // Tạo ID thanh toán bao gồm cả giây để tránh trùng lặp
+    const now = new Date();
+    const timestamp = now.getTime();
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const milliseconds = now.getMilliseconds().toString().padStart(3, '0');
+    return `PAY${timestamp}${seconds}${milliseconds}`;
 }
-
-const singlePaymentId = generatePayID();
 
 class PaymentsController {
     async payments(req, res) {
@@ -28,6 +31,8 @@ class PaymentsController {
         }
 
         const totalPrice = findCart.reduce((total, item) => total + item.totalPrice, 0);
+        // Tạo mã thanh toán mới cho mỗi yêu cầu thanh toán
+        const paymentId = generatePayID();
 
         if (typePayment === 'COD') {
             const dataCart = await modelCart.findAll({
@@ -45,7 +50,7 @@ class PaymentsController {
                     totalPrice: totalPrice,
                     status: 'pending',
                     typePayment: typePayment,
-                    idPayment: singlePaymentId, // Use the same payment ID for all items
+                    idPayment: paymentId, // Sử dụng paymentId thay vì singlePaymentId
                 });
             });
 
@@ -54,7 +59,7 @@ class PaymentsController {
             // Clear the cart after successful payment creation
             await modelCart.destroy({ where: { userId: id } });
 
-            new OK({ message: 'Thanh toán thanh cong', metadata: singlePaymentId }).send(res);
+            new OK({ message: 'Thanh toán thanh cong', metadata: paymentId }).send(res);
         }
 
         if (typePayment === 'MOMO') {
@@ -134,7 +139,7 @@ class PaymentsController {
             const vnpayResponse = await vnpay.buildPaymentUrl({
                 vnp_Amount: totalPrice, //
                 vnp_IpAddr: '127.0.0.1', //
-                vnp_TxnRef: `${findCart[0]?.userId} + ${singlePaymentId}`, //
+                vnp_TxnRef: `${findCart[0]?.userId} + ${paymentId}`, // Sử dụng paymentId thay vì singlePaymentId
                 vnp_OrderInfo: `${findCart[0]?.userId} `,
                 vnp_OrderType: ProductCode.Other,
                 vnp_ReturnUrl: `http://localhost:3000/api/check-payment-vnpay`, //
@@ -154,6 +159,9 @@ class PaymentsController {
         if (resultCode === '0') {
             const result = orderInfo.split(' ')[2];
             const findCart = await modelCart.findAll({ userId: result });
+            // Tạo mã thanh toán mới cho mỗi thanh toán Momo
+            const paymentId = generatePayID();
+
             findCart.map(async (item) => {
                 return modelPayments.create({
                     userId: item.userId,
@@ -165,7 +173,7 @@ class PaymentsController {
                     totalPrice: findCart.reduce((total, item) => total + item.totalPrice, 0),
                     status: 'pending',
                     typePayment: 'MOMO',
-                    idPayment: singlePaymentId,
+                    idPayment: paymentId, // Sử dụng paymentId mới
                 });
             });
 
@@ -253,6 +261,7 @@ class PaymentsController {
     async getProductByIdPayment(req, res) {
         const { id } = req.user;
         const { idPayment } = req.query;
+        console.log(idPayment);
 
         // Lấy thông tin payment bao gồm cả thông tin giao hàng
         const payments = await modelPayments.findAll({

@@ -18,4 +18,6 @@ router.post('/api/update-quantity', authUser, asyncHandler(controllerCart.update
 
 router.get('/api/get-cart-build-pc', authUser, asyncHandler(controllerCart.getCartBuildPc));
 
+router.post('/api/delete-all-cart-build-pc', authUser, asyncHandler(controllerCart.deleteAllCartBuildPC));
+
 module.exports = router;

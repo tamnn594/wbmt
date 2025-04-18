@@ -61,7 +61,7 @@ function Header() {
         },
     ];
 
-    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState('all');
 
     const handleNavigate = () => {
         Navigate(`/category/${selectedCategory}`);
@@ -93,6 +93,7 @@ function Header() {
 
                 <div className={cx('search-container')}>
                     <select name="" id="" onChange={(e) => setSelectedCategory(e.target.value)}>
+                        <option value="all">Tất cả danh mục</option>
                         {category.map((item) => (
                             <option value={item.id}>{item.name}</option>
                         ))}

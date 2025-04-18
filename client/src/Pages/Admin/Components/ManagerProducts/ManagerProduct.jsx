@@ -252,7 +252,7 @@ function ManagerProduct() {
                             <Select.Option value="cpu">CPU</Select.Option>
                             <Select.Option value="mainboard">Main</Select.Option>
                             <Select.Option value="ram">RAM</Select.Option>
-                            <Select.Option value="storage">Ổ cứng</Select.Option>
+                            <Select.Option value="hdd">Ổ cứng</Select.Option>
                             <Select.Option value="gpu">GPU</Select.Option>
                             <Select.Option value="power">Nguồn</Select.Option>
                             <Select.Option value="case">Case</Select.Option>

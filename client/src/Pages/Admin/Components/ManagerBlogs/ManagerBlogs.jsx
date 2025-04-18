@@ -93,6 +93,9 @@ function ManagerBlogs() {
                 messageApi.success('Blog created successfully');
                 setModalVisible(false);
                 fetchBlogs();
+                form.resetFields();
+                setImageUrl('');
+                setEditorContent('');
             } else {
                 messageApi.error(data.message || 'Failed to create blog');
             }
@@ -201,6 +204,8 @@ function ManagerBlogs() {
                                 height: 300,
                             }}
                             initialValue="Welcome to TinyMCE!"
+                            value={editorContent}
+                            onChange={(e) => setEditorContent(e.target.getContent())}
                         />
                     </Form.Item>
 

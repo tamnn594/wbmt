@@ -3,15 +3,80 @@ import { Form, Input, Button, Radio, Typography, Space, Card, Row, Col, Divider 
 import { PhoneOutlined, MailOutlined, EnvironmentOutlined, FacebookOutlined } from '@ant-design/icons';
 import Footer from '../../Components/Footer/Footer';
 import Header from '../../Components/Header/Header';
+import { requestCreateContact } from '../../config/request';
+import { message } from 'antd';
 
 const { Title, Paragraph, Text } = Typography;
 
 function Contact() {
     const [form] = Form.useForm();
 
-    const onFinish = (values) => {
-        console.log('Form values:', values);
-        // Submit form logic here
+    const onFinish = async (values) => {
+        // Lấy text đầy đủ của các lựa chọn
+        const getPurchaseIntentText = () => {
+            const options = {
+                yes: 'Có',
+                no: 'Không',
+                consultation: 'Muốn được tư vấn cấu hình rồi mua',
+                reference: 'Tham khảo (mua sau)',
+            };
+            return options[values.purchaseIntent] || values.purchaseIntent;
+        };
+
+        const getPurposeText = () => {
+            const options = {
+                esport: 'Chơi Game Esport: Đột kích, LOL, FIFA, CSGO, PUBG',
+                heavyGaming: 'Chơi Game nặng + Livestream: GTA 5, Game AAA, Game Offline nặng',
+                design2D: 'Làm Việc đồ họa 2D: Adobe Photoshop, Lightroom, illustrator',
+                videoEditing: 'Dựng phim-Render Video: Adobe Premiere, After Effects, DaVinci Resolve, Capcut...',
+                design3D:
+                    'Làm việc đồ họa 3D: 3Ds Max, Sketchup, Vray, Chaos Vantage, Enscape, Lumion, Blender, AUTO CAD',
+                ai: 'Làm việc Training AI',
+                custom: 'Bạn muốn mua PC để làm việc - Build PC Cá Nhân hóa',
+            };
+            return options[values.purpose] || values.purpose;
+        };
+
+        const getBudgetText = () => {
+            const options = {
+                '5-7M': 'PC 5-7 Triệu - Giải trí nhẹ nhàng - Văn Phòng',
+                '7-8M': 'PC 7-8 Triệu - Chơi Game Phổ thông LOL, FC Online, CS2',
+                '10M': 'PC GAMING 10 triệu - Chiến mọi tựa game',
+                // Thêm tất cả các lựa chọn khác...
+                '70-100M': 'PC 70-100 triệu Luxury I9 14900K + RTX 4090 + 32GB RAM + 2TB SSD',
+                '100-150M':
+                    'PC 100-150 triệu Super Luxury I9 14900K + RTX 4090 + 64GB RAM + 4TB SSD + Tản nhiệt AIO Cao cấp + Vỏ Cao Cấp',
+                '150-200M':
+                    'PC 150-200 Triệu Super MAX Luxury Custom PC: Tản nhiệt + Vỏ Case: I9 14900K + RTX 4090 + 192 Gb RAM + 8TB SSD + PSU 1200W',
+                'custom-cooling': 'PC Custom Cooling 50-100 Triệu',
+                'custom-ai': 'PC Làm việc AI 50-200 Triệu',
+            };
+            return options[values.budget] || values.budget;
+        };
+
+        const getDeliveryOptionText = () => {
+            const options = {
+                deposit: 'Cọc 10% giá trị đơn hàng - Nhận hàng kiểm tra rùi thanh toán số tiền còn lại',
+                fullPayment: 'Thanh toán toàn bộ nhận hàng nhanh nhất',
+                inStore: 'Mua và thanh toán trực tiếp tại cửa hàng',
+            };
+            return options[values.deliveryOption] || values.deliveryOption;
+        };
+
+        const data = {
+            fullName: values.fullName,
+            phone: values.phoneNumber,
+            option1: getPurchaseIntentText(),
+            option2: getPurposeText(),
+            option3: getBudgetText(),
+            option4: getDeliveryOptionText(),
+        };
+
+        const res = await requestCreateContact(data);
+        if (res && res.statusCode === 201) {
+            form.resetFields();
+            message.success('Gửi yêu cầu tư vấn thành công!');
+        }
     };
 
     return (

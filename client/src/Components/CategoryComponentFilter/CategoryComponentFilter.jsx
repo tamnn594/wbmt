@@ -8,7 +8,7 @@ import { SearchOutlined } from '@ant-design/icons';
 const { Panel } = Collapse;
 const cx = classNames.bind(styles);
 
-function CategoryComponentFilter({ onChange, categoryId }) {
+function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = [] }) {
     const [componentGroups, setComponentGroups] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchMap, setSearchMap] = useState({});
@@ -32,10 +32,39 @@ function CategoryComponentFilter({ onChange, categoryId }) {
         headset: 'Tai nghe',
     };
 
+    // Reset selectedParts when category changes
+    useEffect(() => {
+        setSelectedParts([]);
+    }, [categoryId]);
+
+    // Update selectedParts from selectedIds
+    useEffect(() => {
+        if (selectedIds.length === 0) {
+            setSelectedParts([]);
+        }
+    }, [selectedIds]);
+
     useEffect(() => {
         const fetchComponentParts = async () => {
             setLoading(true);
             try {
+                // Nếu đã có dữ liệu filters được truyền từ component cha
+                if (filters && filters.length > 0) {
+                    // Chỉ cấu trúc lại dữ liệu
+                    setComponentGroups(filters);
+
+                    // Khởi tạo các bộ lọc ban đầu
+                    const filtered = {};
+                    filters.forEach((group) => {
+                        filtered[group.type] = [...group.components];
+                    });
+
+                    setFilteredComponents(filtered);
+                    setLoading(false);
+                    return;
+                }
+
+                // Nếu không có filters, gọi API như trước
                 const params = {};
                 if (categoryId) {
                     params.categoryId = categoryId;
@@ -61,7 +90,7 @@ function CategoryComponentFilter({ onChange, categoryId }) {
         };
 
         fetchComponentParts();
-    }, [categoryId]);
+    }, [categoryId, filters]);
 
     const handleSearch = (type, searchText) => {
         // Cập nhật giá trị search trong map
@@ -140,7 +169,7 @@ function CategoryComponentFilter({ onChange, categoryId }) {
     return (
         <Card className={cx('component-filter-card')} title="Bộ lọc linh kiện">
             <div className={cx('filter-scroll-container')}>
-                <Collapse defaultActiveKey={sortedComponentGroups.slice(0, 2).map((g) => g.type)}>
+                <Collapse defaultActiveKey={[]}>
                     {sortedComponentGroups.map((group) => (
                         <Panel
                             header={`${componentTypeLabels[group.type] || group.type} (${

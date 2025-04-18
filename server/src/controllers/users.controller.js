@@ -200,7 +200,7 @@ class controllerUser {
             // Tính tổng doanh thu từ các đơn hàng completed
             const totalRevenue = await modelPayment.sum('totalPrice', {
                 where: {
-                    status: 'completed',
+                    status: 'delivered',
                 },
             });
 
@@ -219,7 +219,7 @@ class controllerUser {
                     [modelPayment.sequelize.fn('SUM', modelPayment.sequelize.col('quantity')), 'totalSold'],
                 ],
                 where: {
-                    status: 'completed',
+                    status: 'delivered',
                 },
                 group: ['productId'],
                 order: [[modelPayment.sequelize.fn('SUM', modelPayment.sequelize.col('quantity')), 'DESC']],

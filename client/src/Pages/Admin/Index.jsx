@@ -20,6 +20,7 @@ import ManagerUser from './Components/ManagerUser/ManagerUser';
 import { requestAdmin } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
 import ManagerBlogs from './Components/ManagerBlogs/ManagerBlogs';
+import ManagerContact from './Components/ManagerContact/ManagerContact';
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
 
@@ -72,6 +73,11 @@ function Admin() {
             icon: <FileOutlined />,
             label: 'Quản lý bài viết',
         },
+        {
+            key: 'contact',
+            icon: <FileOutlined />,
+            label: 'Quản lý liên hệ',
+        },
     ];
 
     const userMenuItems = [
@@ -102,6 +108,8 @@ function Admin() {
                 return <ManagerUser />;
             case 'blogs':
                 return <ManagerBlogs />;
+            case 'contact':
+                return <ManagerContact />;
             default:
                 return <DashBoard />;
         }

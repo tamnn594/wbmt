@@ -53,8 +53,11 @@ function CardBody({ product }) {
     };
 
     // Calculate discounted price
-    const discountedPrice = ((product?.price * (100 - product?.discount)) / 100).toLocaleString();
-    const originalPrice = product?.price?.toLocaleString();
+    const discountedPrice =
+        product?.price && !isNaN(product.price)
+            ? ((product.price * (100 - (product?.discount || 0))) / 100).toLocaleString()
+            : 'Liên hệ';
+    const originalPrice = product?.price && !isNaN(product.price) ? product.price.toLocaleString() : '';
 
     // Get the first image for the main display
     const mainImage = product?.images?.split(',')[0];
@@ -230,8 +233,10 @@ function CardBody({ product }) {
                         <div className={cx('price-row')}>
                             <p className={cx('price-label')}>Tiết kiệm:</p>
                             <p className={cx('discount-value')}>
-                                {((product?.price * product?.discount) / 100).toLocaleString()} VNĐ ({product?.discount}
-                                %)
+                                {product?.price && !isNaN(product.price) && product?.discount
+                                    ? ((product.price * product.discount) / 100).toLocaleString()
+                                    : 0}{' '}
+                                VNĐ ({product?.discount || 0}%)
                             </p>
                         </div>
                         <div className={cx('price-row')}>

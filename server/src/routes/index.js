@@ -5,6 +5,7 @@ const cartRoutes = require('./cart.routes');
 const paymentsRoutes = require('./payments.routes');
 const productPreviewRoutes = require('./productPreview.routes');
 const blogsRoutes = require('./blogs.routes');
+const contactRoutes = require('./contact.routes');
 const multer = require('multer');
 const path = require('path');
 
@@ -58,6 +59,7 @@ function routes(app) {
     app.delete('/api/delete-category', categoryRoutes);
     app.post('/api/update-category', categoryRoutes);
     app.get('/api/get-category-by-component-types', categoryRoutes);
+    app.get('/api/get-all-products', categoryRoutes);
 
     //// cart
     app.post('/api/add-to-cart', cartRoutes);
@@ -67,6 +69,7 @@ function routes(app) {
     app.post('/api/add-to-cart-build-pc', cartRoutes);
     app.post('/api/update-quantity', cartRoutes);
     app.get('/api/get-cart-build-pc', cartRoutes);
+    app.post('/api/delete-all-cart-build-pc', cartRoutes);
     ///// payments
     app.post('/api/payments', paymentsRoutes);
     app.get('/api/check-payment-momo', paymentsRoutes);
@@ -85,6 +88,10 @@ function routes(app) {
     app.get('/api/get-blogs', blogsRoutes);
     app.delete('/api/delete-blog', blogsRoutes);
     app.get('/api/get-blog-by-id', blogsRoutes);
+
+    //// contact
+    app.post('/api/create-contact', contactRoutes);
+    app.get('/api/get-contacts', contactRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;

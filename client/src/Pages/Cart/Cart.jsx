@@ -19,6 +19,7 @@ const cx = classNames.bind(styles);
 
 function Cart() {
     const [dataCart, setDataCart] = useState([]);
+    const [checkBox, setCheckBox] = useState(false);
     const fetchData = async () => {
         const res = await requestGetCart();
         setDataCart(res.metadata);
@@ -54,7 +55,11 @@ function Cart() {
                 productId: record.product.id,
                 quantity: Number(e.target.value),
             };
-            console.log(data);
+            if (Number(e.target.value) > record.product.stock) {
+                message.error('Số lượng sản phẩm không được vượt quá số lượng có trong kho');
+                e.target.value = record.product.stock;
+                return;
+            }
             await requestUpdateQuantityCart(data);
             await fetchData();
         } catch (error) {
@@ -94,6 +99,8 @@ function Cart() {
                     type="number"
                     defaultValue={quantity}
                     style={{ width: 60 }}
+                    min={1}
+                    max={record.product.stock}
                 />
             ),
         },
@@ -207,18 +214,33 @@ function Cart() {
                                         <p>(Giá đã bao gồm VAT)</p>
                                     </div>
 
-                                    <Checkbox>
+                                    <Checkbox onChange={(e) => setCheckBox(e.target.checked)}>
                                         Tôi đã đọc và đồng ý với các Điều kiện giao dịch chung của website
                                     </Checkbox>
 
                                     <Space direction="vertical" style={{ width: '100%' }}>
-                                        <Button onClick={() => handlePayment('COD')} type="primary" block>
+                                        <Button
+                                            onClick={() => handlePayment('COD')}
+                                            type="primary"
+                                            block
+                                            disabled={!checkBox}
+                                        >
                                             Thanh toán khi nhận hàng
                                         </Button>
-                                        <Button onClick={() => handlePayment('MOMO')} type="default" block>
+                                        <Button
+                                            onClick={() => handlePayment('MOMO')}
+                                            type="default"
+                                            block
+                                            disabled={!checkBox}
+                                        >
                                             Thanh toán qua MOMO
                                         </Button>
-                                        <Button onClick={() => handlePayment('VNPAY')} type="primary" block>
+                                        <Button
+                                            onClick={() => handlePayment('VNPAY')}
+                                            type="primary"
+                                            block
+                                            disabled={!checkBox}
+                                        >
                                             Thanh toán qua VNPAY
                                         </Button>
                                     </Space>
