@@ -178,7 +178,7 @@ class PaymentsController {
             });
 
             await modelCart.destroy({ where: { userId: result } });
-            return res.redirect(`http://localhost:5173/payment/${singlePaymentId}`);
+            return res.redirect(`http://localhost:5173/payment/${paymentId}`);
         }
     }
 
@@ -186,6 +186,7 @@ class PaymentsController {
         const { vnp_ResponseCode, vnp_OrderInfo } = req.query;
         if (vnp_ResponseCode === '00') {
             const idCart = vnp_OrderInfo.split(' ')[0];
+            const paymentId = generatePayID();
             const findCart = await modelCart.findAll({ userId: idCart });
             findCart.map(async (item) => {
                 return modelPayments.create({
@@ -198,12 +199,12 @@ class PaymentsController {
                     totalPrice: findCart.reduce((total, item) => total + item.totalPrice, 0),
                     status: 'pending',
                     typePayment: 'VNPAY',
-                    idPayment: singlePaymentId,
+                    idPayment: paymentId,
                 });
             });
 
             await modelCart.destroy({ where: { userId: idCart } });
-            return res.redirect(`http://localhost:5173/payment/${singlePaymentId}`);
+            return res.redirect(`http://localhost:5173/payment/${paymentId}`);
         }
     }
 

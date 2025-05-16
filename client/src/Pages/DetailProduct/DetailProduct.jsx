@@ -1,7 +1,7 @@
 import styles from './DetailProduct.module.scss';
 import classNames from 'classnames/bind';
 import Header from '../../Components/Header/Header';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { requestAddToCart, requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
 import Footer from '../../Components/Footer/Footer';
@@ -16,6 +16,9 @@ function DetailProduct() {
     const [selectedImage, setSelectedImage] = useState(0);
     const [products, setProducts] = useState({});
     const [productPreview, setProductPreview] = useState([]);
+    const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+    const ref = useRef(null);
 
     const { id } = useParams();
 
@@ -27,6 +30,10 @@ function DetailProduct() {
         };
         fetchData();
     }, [id]);
+
+    useEffect(() => {
+        ref.current.scrollIntoView({ behavior: 'smooth' });
+    }, []);
 
     const handleIncrement = () => {
         setQuantity((prev) => prev + 1);
@@ -76,8 +83,12 @@ function DetailProduct() {
         }
     };
 
+    const toggleDescription = () => {
+        setIsDescriptionExpanded(!isDescriptionExpanded);
+    };
+
     return (
-        <div className={cx('wrapper')}>
+        <div className={cx('wrapper')} ref={ref}>
             <Header />
             <div className={cx('container')}>
                 <div className={cx('product-images')}>
@@ -146,7 +157,19 @@ function DetailProduct() {
                 </div>
             </div>
             <div className={cx('description')}>
-                <p dangerouslySetInnerHTML={{ __html: products.description }} />
+                <div
+                    className={cx('description-content')}
+                    style={{
+                        maxHeight: isDescriptionExpanded ? 'none' : '300px',
+                        overflow: isDescriptionExpanded ? 'visible' : 'hidden',
+                    }}
+                >
+                    <p dangerouslySetInnerHTML={{ __html: products.description }} />
+                    {!isDescriptionExpanded && <div className={cx('fade-overlay')}></div>}
+                </div>
+                <button onClick={toggleDescription} className={cx('description-toggle-btn')}>
+                    {isDescriptionExpanded ? 'Thu gọn' : 'Xem thêm mô tả'}
+                </button>
             </div>
 
             <div className={cx('product-preview')}>
