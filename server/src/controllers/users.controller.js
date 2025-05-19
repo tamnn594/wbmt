@@ -484,6 +484,17 @@ class controllerUser {
             return res.status(500).json({ message: 'Có lỗi xảy ra, vui lòng liên hệ ADMIN !!' });
         }
     }
+
+    async updateRoleUser(req, res) {
+        const { userId, role } = req.body;
+        const findUser = await modelUser.findOne({ where: { id: userId } });
+        if (!findUser) {
+            throw new BadUserRequestError('Người dùng không tồn tại');
+        }
+        findUser.isAdmin = role;
+        await findUser.save();
+        new OK({ message: 'Cập nhật quyền người dùng thành công' }).send(res);
+    }
 }
 
 module.exports = new controllerUser();

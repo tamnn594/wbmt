@@ -5,6 +5,11 @@ const request = axios.create({
     withCredentials: true,
 });
 
+export const requestUpdateRoleUser = async (data) => {
+    const res = await request.post('/api/update-role-user', data);
+    return res.data;
+};
+
 export const requestGetContacts = async () => {
     const res = await request.get('/api/get-contacts');
     return res.data;

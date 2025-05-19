@@ -34,6 +34,7 @@ function routes(app) {
     app.get('/api/get-order-stats', userRoutes);
     app.post('/api/forgot-password', userRoutes);
     app.post('/api/reset-password', userRoutes);
+    app.post('/api/update-role-user', userRoutes);
 
     ///// product
     app.post('/api/create-product', productRoutes);

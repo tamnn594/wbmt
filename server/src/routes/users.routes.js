@@ -26,6 +26,8 @@ router.post('/api/forgot-password', asyncHandler(controllerUser.forgotPassword))
 
 router.post('/api/reset-password', asyncHandler(controllerUser.resetPassword));
 
+router.post('/api/update-role-user', asyncHandler(controllerUser.updateRoleUser));
+
 router.get('/api/admin', authAdmin, (req, res) => {
     return res.status(200).json({ message: true });
 });
