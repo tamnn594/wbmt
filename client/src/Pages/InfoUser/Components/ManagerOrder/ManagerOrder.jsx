@@ -6,6 +6,8 @@ import { requestCancelOrder, requestCreateProductPreview, requestGetPayments } f
 
 const { Text } = Typography;
 const { TextArea } = Input;
+import dayjs from 'dayjs';
+
 const cx = classNames.bind(styles);
 
 function ManagerOrder() {
@@ -79,7 +81,7 @@ function ManagerOrder() {
             title: 'Ngày mua',
             dataIndex: 'orderDate',
             key: 'orderDate',
-            render: (date) => new Date(date).toLocaleDateString('vi-VN'),
+            render: (date) => dayjs(date).format('HH:mm DD/MM/YYYY'),
         },
         {
             title: 'Sản phẩm',

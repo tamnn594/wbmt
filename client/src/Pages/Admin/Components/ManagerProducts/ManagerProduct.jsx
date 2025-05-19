@@ -260,7 +260,8 @@ function ManagerProduct() {
                             <Select.Option value="monitor">Màn hình</Select.Option>
                             <Select.Option value="keyboard">Bàn phím</Select.Option>
                             <Select.Option value="mouse">Chuột</Select.Option>
-                            <Select.Option value="headset">Tai nghe</Select.Option>
+                            <Select.Option value="vga">VGA</Select.Option>
+                            <Select.Option value="ssd">SSD</Select.Option>
                         </Select>
                     </Form.Item>
 

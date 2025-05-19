@@ -31,7 +31,7 @@ function Header() {
         fetchData();
     }, []);
 
-    const { dataUser } = useStore();
+    const { dataUser, dataCart } = useStore();
 
     const Navigate = useNavigate();
 
@@ -158,7 +158,7 @@ function Header() {
 
                             <Link to="/cart" className={cx('cart-button')}>
                                 <ShoppingOutlined style={{ fontSize: '24px' }} />
-                                Giỏ hàng
+                                Giỏ hàng ({dataCart.length})
                             </Link>
                         </div>
                         <Dropdown menu={{ items }} placement="bottomRight" arrow>

@@ -20,6 +20,13 @@ app.use(cookieParser());
 
 connectDB();
 syncDatabase();
+
+app.post('/api/chat', async (req, res) => {
+    const { question } = req.body;
+    const data = await askQuestion(question);
+    return res.status(200).json(data);
+});
+
 routes(app);
 
 app.use(express.static(path.join(__dirname, '../src')));
@@ -30,12 +37,6 @@ app.use((err, req, res, next) => {
         success: false,
         message: err.message || 'Lỗi server',
     });
-});
-
-app.post('/chat', async (req, res) => {
-    const { question } = req.body;
-    const data = await askQuestion(question);
-    return res.status(200).json(data);
 });
 
 app.listen(port, () => {

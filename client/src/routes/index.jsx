@@ -12,6 +12,7 @@ import Category from '../Pages/Category/Category';
 import Quotation from '../Pages/Quotation/Quotation';
 import DetailBlogs from '../Pages/DetailBlogs/DetailBlogs';
 import Contact from '../Pages/Contact/Contact';
+import Blogs from '../Pages/Blogs/Blogs';
 export const publicRoutes = [
     { path: '/', component: <App /> },
     { path: '/admin', component: <Admin /> },
@@ -29,4 +30,5 @@ export const publicRoutes = [
     { path: '/blog/:id', component: <DetailBlogs /> },
     { path: '/contact', component: <Contact /> },
     { path: '/category', component: <Category /> },
+    { path: '/blogs', component: <Blogs /> },
 ];

@@ -125,7 +125,20 @@ function Contact() {
                                     <Form.Item
                                         name="phoneNumber"
                                         label="Số Điện Thoại (chúng tôi sẽ gọi và tư vấn cộng add zalo của bạn)"
-                                        rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
+                                        rules={[
+                                            {
+                                                pattern: /^0\d{0,9}$/,
+                                                message: 'SĐT phải bắt đầu bằng số 0 và tối đa 10 số',
+                                            },
+                                            {
+                                                required: true,
+                                                message: 'SĐT không được để trống',
+                                            },
+                                            {
+                                                max: 10,
+                                                message: 'SĐT tối đa 10 số',
+                                            },
+                                        ]}
                                     >
                                         <Input placeholder="Nhập số điện thoại của bạn" />
                                     </Form.Item>

@@ -15,7 +15,6 @@ class controllerProducts {
             name,
             price,
             description,
-
             images,
             category,
             stock,

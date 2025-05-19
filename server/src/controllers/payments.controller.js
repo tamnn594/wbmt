@@ -210,7 +210,7 @@ class PaymentsController {
 
     async getPayments(req, res) {
         const { id } = req.user;
-        const payments = await modelPayments.findAll({ where: { userId: id } });
+        const payments = await modelPayments.findAll({ where: { userId: id }, order: [['createdAt', 'DESC']] });
 
         // Tạo map để gom nhóm theo idPayment
         const paymentGroups = new Map();

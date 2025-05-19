@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { requestAddToCart, requestCreateUserWatchProduct, requestGetProductById } from '../../config/request';
 import Footer from '../../Components/Footer/Footer';
 import { message, Rate } from 'antd';
-
+import { useStore } from '../../hooks/useStore';
 import dayjs from 'dayjs';
 
 const cx = classNames.bind(styles);
@@ -21,6 +21,8 @@ function DetailProduct() {
     const ref = useRef(null);
 
     const { id } = useParams();
+
+    const { fetchCart } = useStore();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -62,6 +64,7 @@ function DetailProduct() {
         };
         try {
             await requestAddToCart(data);
+            fetchCart();
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             message.error(error.response.data.message);
@@ -77,6 +80,7 @@ function DetailProduct() {
         };
         try {
             await requestAddToCart(data);
+            fetchCart();
             navigate('/cart');
         } catch (error) {
             message.error(error.response.data.message);

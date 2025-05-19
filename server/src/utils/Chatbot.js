@@ -1,13 +1,13 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-const genAI = new GoogleGenerativeAI('');
+const genAI = new GoogleGenerativeAI('AIzaSyCIN3xFyLn3wKOXfUu9z_meK1VFNSwVBTc');
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 const modelProduct = require('../models/products.model');
 
 async function askQuestion(question) {
     try {
-        const products = await modelProduct.find({});
+        const products = await modelProduct.findAll({});
         const productData = products.map((product) => `Tên ${product.name}, Giá : ${product.price}`).join('\n');
 
         const prompt = `
