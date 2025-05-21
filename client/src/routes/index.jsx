@@ -13,6 +13,7 @@ import Quotation from '../Pages/Quotation/Quotation';
 import DetailBlogs from '../Pages/DetailBlogs/DetailBlogs';
 import Contact from '../Pages/Contact/Contact';
 import Blogs from '../Pages/Blogs/Blogs';
+import SearchProduct from '../Pages/SearchProduct/SearchProduct';
 export const publicRoutes = [
     { path: '/', component: <App /> },
     { path: '/admin', component: <Admin /> },
@@ -31,4 +32,5 @@ export const publicRoutes = [
     { path: '/contact', component: <Contact /> },
     { path: '/category', component: <Category /> },
     { path: '/blogs', component: <Blogs /> },
+    { path: '/search/:category/:nameProduct', component: <SearchProduct /> },
 ];

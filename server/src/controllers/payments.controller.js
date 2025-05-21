@@ -320,52 +320,52 @@ class PaymentsController {
             const groupedOrders = {};
 
             // Xử lý và gom nhóm đơn hàng
-            await Promise.all(
-                orders.map(async (order) => {
-                    const orderData = order.get({ plain: true });
-                    const product = await modelProducts.findOne({
-                        where: { id: orderData.productId },
+            for (const order of orders) {
+                const orderData = order.get({ plain: true });
+                const product = await modelProducts.findOne({
+                    where: { id: orderData.productId },
+                });
+
+                if (!groupedOrders[orderData.idPayment]) {
+                    const user = await modelUsers.findOne({
+                        where: { id: orderData.userId },
                     });
 
-                    if (!groupedOrders[orderData.idPayment]) {
-                        const user = await modelUsers.findOne({
-                            where: { id: orderData.userId },
-                        });
+                    groupedOrders[orderData.idPayment] = {
+                        id: orderData.id,
+                        idPayment: orderData.idPayment,
+                        userId: orderData.userId,
+                        fullName: orderData.fullName || user?.fullName,
+                        phone: orderData.phone || user?.phone,
+                        address: orderData.address || user?.address,
+                        totalPrice: orderData.totalPrice,
+                        status: orderData.status,
+                        typePayment: orderData.typePayment,
+                        createdAt: orderData.createdAt,
+                        products: [],
+                    };
+                }
 
-                        groupedOrders[orderData.idPayment] = {
-                            id: orderData.id,
-                            idPayment: orderData.idPayment,
-                            userId: orderData.userId,
-                            fullName: orderData.fullName || user?.fullName,
-                            phone: orderData.phone || user?.phone,
-                            address: orderData.address || user?.address,
-                            totalPrice: orderData.totalPrice,
-                            status: orderData.status,
-                            typePayment: orderData.typePayment,
-                            createdAt: orderData.createdAt,
-                            products: [],
-                        };
-                    }
+                if (product) {
+                    groupedOrders[orderData.idPayment].products.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        image: product.images,
+                        color: product.color,
+                        size: product.size,
+                        quantity: orderData.quantity,
+                    });
+                }
+            }
 
-                    if (product) {
-                        groupedOrders[orderData.idPayment].products.push({
-                            id: product.id,
-                            name: product.name,
-                            price: product.price,
-                            image: product.images,
-                            color: product.color,
-                            size: product.size,
-                            quantity: orderData.quantity,
-                        });
-                    }
-
-                    // Cập nhật tổng tiền cho đơn hàng
-                    groupedOrders[orderData.idPayment].totalPrice = groupedOrders[orderData.idPayment].products.reduce(
-                        (total, product) => total + product.price * product.quantity,
-                        0,
-                    );
-                }),
-            );
+            // Cập nhật tổng tiền cho từng đơn hàng sau khi đã thêm tất cả sản phẩm
+            for (const idPayment in groupedOrders) {
+                groupedOrders[idPayment].totalPrice = groupedOrders[idPayment].products.reduce(
+                    (total, product) => total + product.price * product.quantity,
+                    0,
+                );
+            }
 
             // Chuyển đổi object thành array để trả về
             const formattedOrders = Object.values(groupedOrders);

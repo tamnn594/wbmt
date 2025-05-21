@@ -106,7 +106,6 @@ const products = connect.define(
                 'mouse',
                 'headset',
                 'pc',
-                'ssd',
             ),
             allowNull: false,
         },

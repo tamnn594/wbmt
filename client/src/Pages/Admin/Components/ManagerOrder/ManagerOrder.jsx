@@ -139,7 +139,12 @@ function ManagerOrder() {
             render: (_, record) => (
                 <Space direction="vertical" className={cx('products-list')}>
                     {record.products.map((product, index) => (
-                        <Space key={index} className={cx('product-info')}>
+                        <Space
+                            key={index}
+                            className={cx('product-info')}
+                            align="start"
+                            style={{ display: 'flex', width: '100%' }}
+                        >
                             <Image
                                 src={product.image.split(',')[0]}
                                 alt={product.name}
@@ -147,8 +152,10 @@ function ManagerOrder() {
                                 height={60}
                                 className={cx('product-image')}
                             />
-                            <div className={cx('product-details')}>
-                                <div className={cx('product-name')}>{product.name}</div>
+                            <div className={cx('product-details')} style={{ textAlign: 'left', width: '100%' }}>
+                                <div className={cx('product-name')} style={{ textAlign: 'left', fontWeight: 'bold' }}>
+                                    {product.name}
+                                </div>
                                 <div className={cx('product-variant')}>
                                     {product.color} - {product.size}
                                 </div>

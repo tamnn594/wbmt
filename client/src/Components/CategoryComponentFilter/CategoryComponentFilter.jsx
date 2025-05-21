@@ -44,18 +44,52 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
         }
     }, [selectedIds]);
 
+    // Hàm loại bỏ trùng lặp các component dựa trên tên
+    const deduplicateComponentsByName = (components) => {
+        const uniqueComponents = {};
+        const uniqueKeys = new Set();
+
+        // Chuẩn hóa tên và loại bỏ trùng lặp
+        components.forEach((component) => {
+            if (!component.name) return;
+
+            // Chuẩn hóa tên bằng cách loại bỏ khoảng trắng dư thừa, chuyển thành chữ thường
+            const normalizedName = component.name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+            // Tạo khóa bổ sung từ các thông số quan trọng có trong tên
+            // Trích xuất thông tin từ tên đầy đủ
+            const cpuMatch = normalizedName.match(/i\d-\d+/);
+            const cpuModel = cpuMatch ? cpuMatch[0] : '';
+
+            // Tạo khóa duy nhất cho mỗi sản phẩm dựa trên thông tin quan trọng
+            const key = cpuModel || normalizedName.substring(0, 15);
+
+            if (!uniqueKeys.has(key)) {
+                uniqueKeys.add(key);
+                uniqueComponents[key] = component;
+            }
+        });
+
+        return Object.values(uniqueComponents);
+    };
+
     useEffect(() => {
         const fetchComponentParts = async () => {
             setLoading(true);
             try {
                 // Nếu đã có dữ liệu filters được truyền từ component cha
                 if (filters && filters.length > 0) {
-                    // Chỉ cấu trúc lại dữ liệu
-                    setComponentGroups(filters);
+                    // Tạo bản sao của filters và loại bỏ trùng lặp
+                    const deduplicatedFilters = filters.map((group) => ({
+                        ...group,
+                        components: deduplicateComponentsByName(group.components),
+                    }));
+
+                    setComponentGroups(deduplicatedFilters);
 
                     // Khởi tạo các bộ lọc ban đầu
                     const filtered = {};
-                    filters.forEach((group) => {
+                    deduplicatedFilters.forEach((group) => {
                         filtered[group.type] = [...group.components];
                     });
 
@@ -72,12 +106,18 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
 
                 const result = await requestGetCategoryByComponentTypes(params);
 
+                // Loại bỏ trùng lặp các component trong result
+                const deduplicatedResult = result.map((group) => ({
+                    ...group,
+                    components: deduplicateComponentsByName(group.components),
+                }));
+
                 // Cấu trúc dữ liệu của các linh kiện nhóm theo loại
-                setComponentGroups(result);
+                setComponentGroups(deduplicatedResult);
 
                 // Khởi tạo các bộ lọc ban đầu
                 const filtered = {};
-                result.forEach((group) => {
+                deduplicatedResult.forEach((group) => {
                     filtered[group.type] = [...group.components];
                 });
 

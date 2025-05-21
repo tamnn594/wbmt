@@ -17,6 +17,7 @@ import {
 } from '../../../../config/request';
 
 const cx = classNames.bind(styles);
+const { Search } = Input;
 
 function ManagerProduct() {
     const [form] = Form.useForm();
@@ -25,6 +26,7 @@ function ManagerProduct() {
     const [fileList, setFileList] = useState([]);
     const [editorContent, setEditorContent] = useState('');
     const [productType, setProductType] = useState('pc');
+    const [searchKeyword, setSearchKeyword] = useState('');
 
     const [categories, setCategories] = useState([]);
 
@@ -45,6 +47,17 @@ function ManagerProduct() {
     useEffect(() => {
         fetchProducts();
     }, []);
+
+    // Filter products based on search keyword
+    const filteredProducts = products.filter(
+        (product) =>
+            product.name.toLowerCase().includes(searchKeyword.toLowerCase()) ||
+            (product.description && product.description.toLowerCase().includes(searchKeyword.toLowerCase())),
+    );
+
+    const handleSearch = (value) => {
+        setSearchKeyword(value);
+    };
 
     const handleAdd = () => {
         setEditingProduct(null);
@@ -231,7 +244,19 @@ function ManagerProduct() {
                 </Button>
             </div>
 
-            <Table columns={columns} dataSource={products} rowKey="id" />
+            <div className={cx('search-container')} style={{ marginBottom: '20px' }}>
+                <Search
+                    placeholder="Tìm kiếm sản phẩm..."
+                    allowClear
+                    enterButton
+                    size="large"
+                    onSearch={handleSearch}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    style={{ maxWidth: '500px' }}
+                />
+            </div>
+
+            <Table columns={columns} dataSource={filteredProducts} rowKey="id" />
 
             <Modal
                 title={editingProduct ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'}
@@ -253,7 +278,6 @@ function ManagerProduct() {
                             <Select.Option value="mainboard">Main</Select.Option>
                             <Select.Option value="ram">RAM</Select.Option>
                             <Select.Option value="hdd">Ổ cứng</Select.Option>
-                            <Select.Option value="gpu">GPU</Select.Option>
                             <Select.Option value="power">Nguồn</Select.Option>
                             <Select.Option value="case">Case</Select.Option>
                             <Select.Option value="cooler">Cooler</Select.Option>
@@ -262,6 +286,7 @@ function ManagerProduct() {
                             <Select.Option value="mouse">Chuột</Select.Option>
                             <Select.Option value="vga">VGA</Select.Option>
                             <Select.Option value="ssd">SSD</Select.Option>
+                            <Select.Option value="headset">Tai nghe</Select.Option>
                         </Select>
                     </Form.Item>
 

@@ -32,4 +32,6 @@ router.get('/api/get-product-hot-sale', asyncHandler(controllerProducts.getProdu
 
 router.get('/api/get-product-search', asyncHandler(controllerProducts.getProductSearch));
 
+router.get('/api/get-product-search-by-category', asyncHandler(controllerProducts.getProductSearchByCategory));
+
 module.exports = router;

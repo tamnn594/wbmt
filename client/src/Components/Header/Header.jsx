@@ -63,10 +63,6 @@ function Header() {
 
     const [selectedCategory, setSelectedCategory] = useState('all');
 
-    const handleNavigate = () => {
-        Navigate(`/category/${selectedCategory}`);
-    };
-
     const [search, setSearch] = useState('');
 
     const debounceSearch = useDebounce(search, 500);
@@ -82,6 +78,26 @@ function Header() {
         }
     }, [debounceSearch]);
 
+    const handleNavigate = () => {
+        if (search.trim() !== '') {
+            Navigate(`/search/${selectedCategory}/${encodeURIComponent(search)}`);
+            setSearch('');
+            setProductSearch([]);
+        }
+    };
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && search.trim() !== '') {
+            handleNavigate();
+        }
+    };
+
+    const handleSearchItemClick = (itemId) => {
+        Navigate(`/products/${itemId}`);
+        setSearch('');
+        setProductSearch([]);
+    };
+
     return (
         <div className={cx('wrapper')}>
             <div className={cx('inner')}>
@@ -95,7 +111,9 @@ function Header() {
                     <select name="" id="" onChange={(e) => setSelectedCategory(e.target.value)}>
                         <option value="all">Tất cả danh mục</option>
                         {category.map((item) => (
-                            <option value={item.id}>{item.name}</option>
+                            <option key={item.id} value={item.id}>
+                                {item.name}
+                            </option>
                         ))}
                     </select>
                     <input
@@ -103,24 +121,24 @@ function Header() {
                         placeholder="Tìm kiếm sản phẩm..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
+                        onKeyDown={handleKeyDown}
                         onBlur={() => {
                             setTimeout(() => {
                                 setProductSearch([]);
-                            }, 1000);
-                            setSearch('');
+                            }, 200);
                         }}
                     />
                     <button onClick={handleNavigate}>
                         <SearchOutlined />
                     </button>
-                    {debounceSearch && (
+                    {debounceSearch && productSearch.length > 0 && (
                         <div className={cx('search-result')}>
                             <ul style={{ width: '100%' }}>
                                 {productSearch.length === 0 ? (
                                     <li>Không tìm thấy sản phẩm</li>
                                 ) : (
                                     productSearch.map((item) => (
-                                        <li key={item.id} onClick={() => Navigate(`/products/${item.id}`)}>
+                                        <li key={item.id} onClick={() => handleSearchItemClick(item.id)}>
                                             <img src={item.images.split(',')[0]} alt="" />
                                             <div>
                                                 <h3>{item.name}</h3>
@@ -185,8 +203,8 @@ function Header() {
             </div>
             <div className={cx('category-list')}>
                 {category.map((item) => (
-                    <Link to={`/category/${item.id}`}>
-                        <div className={cx('category-item')} key={item.id}>
+                    <Link key={item.id} to={`/category/${item.id}`}>
+                        <div className={cx('category-item')}>
                             <img src={item.image} alt="" />
                             <span>{item.name}</span>
                         </div>

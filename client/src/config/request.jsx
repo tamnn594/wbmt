@@ -5,6 +5,18 @@ const request = axios.create({
     withCredentials: true,
 });
 
+export const requestGetProductSearchByCategory = async (params) => {
+    console.log(params);
+
+    const res = await request.get('/api/get-product-search-by-category', { params });
+    return res.data;
+};
+
+export const requestGetProductPreviewUser = async (productId) => {
+    const res = await request.get('/api/get-product-preview-user', { params: { productId } });
+    return res.data;
+};
+
 export const requestUpdateRoleUser = async (data) => {
     const res = await request.post('/api/update-role-user', data);
     return res.data;

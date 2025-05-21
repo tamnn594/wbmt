@@ -2,8 +2,13 @@ import { Table, Tag, Space, Typography, Image, Button, Popconfirm, message, Moda
 import styles from './ManagerOrder.module.scss';
 import classNames from 'classnames/bind';
 import { useEffect, useState } from 'react';
-import { requestCancelOrder, requestCreateProductPreview, requestGetPayments } from '../../../../config/request';
-
+import {
+    requestCancelOrder,
+    requestCreateProductPreview,
+    requestGetPayments,
+    requestGetProductPreviewUser,
+} from '../../../../config/request';
+import { Link } from 'react-router-dom';
 const { Text } = Typography;
 const { TextArea } = Input;
 import dayjs from 'dayjs';
@@ -15,14 +20,21 @@ function ManagerOrder() {
     const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState(null);
     const [form] = Form.useForm();
+    const [productPreview, setProductPreview] = useState([]);
 
     const fetchData = async () => {
         const res = await requestGetPayments();
         setOrders(res.metadata);
     };
 
+    const fetchProductPreview = async () => {
+        const res = await requestGetProductPreviewUser();
+        setProductPreview(res.metadata);
+    };
+
     useEffect(() => {
         fetchData();
+        fetchProductPreview();
     }, []);
 
     const handleCancelOrder = async (orderId) => {
@@ -87,25 +99,35 @@ function ManagerOrder() {
             title: 'Sản phẩm',
             dataIndex: 'products',
             key: 'products',
+            align: 'left',
             render: (products) => (
-                <Space direction="vertical" style={{ width: '100%' }} size={12}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {products.map((item, index) => (
-                        <Space key={index} align="start" style={{ width: '100%' }}>
+                        <div key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                             <Image
                                 src={item.images.split(',')[0]}
                                 width={50}
                                 height={50}
-                                style={{ objectFit: 'cover', borderRadius: '4px' }}
+                                style={{ objectFit: 'cover', borderRadius: '4px', flexShrink: 0 }}
                             />
-                            <Space direction="vertical" size={0} style={{ maxWidth: '300px' }}>
-                                <Text ellipsis={{ tooltip: item.product.name }} style={{ fontWeight: 500 }}>
+                            <div style={{ textAlign: 'left' }}>
+                                <div
+                                    style={{
+                                        fontWeight: 500,
+                                        maxWidth: '300px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                    }}
+                                >
                                     {item.product.name}
-                                </Text>
-                                <Text type="secondary">Số lượng: {item.quantity}</Text>
-                            </Space>
-                        </Space>
+                                </div>
+                                <div style={{ color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
+                                    Số lượng: {item.quantity}
+                                </div>
+                            </div>
+                        </div>
                     ))}
-                </Space>
+                </div>
             ),
         },
         {
@@ -176,15 +198,21 @@ function ManagerOrder() {
                 ) : record.status.toLowerCase() === 'delivered' ? (
                     <Space direction="vertical" size={4} style={{ minWidth: '150px' }}>
                         {record.products.map((product, index) => (
-                            <Button
-                                key={index}
-                                type="primary"
-                                danger
-                                onClick={() => showRatingModal(product)}
-                                style={{ width: '100%' }}
-                            >
-                                Đánh giá
-                            </Button>
+                            <>
+                                {productPreview.some((item) => item.productId === product.product.id) ? (
+                                    <Tag color="green">Đã đánh giá</Tag>
+                                ) : (
+                                    <Button
+                                        key={index}
+                                        type="primary"
+                                        danger
+                                        onClick={() => showRatingModal(product)}
+                                        style={{ width: '100%' }}
+                                    >
+                                        Đánh giá
+                                    </Button>
+                                )}
+                            </>
                         ))}
                     </Space>
                 ) : record.status.toLowerCase() === 'cancelled' ? (

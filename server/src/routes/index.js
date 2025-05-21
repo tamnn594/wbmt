@@ -53,6 +53,7 @@ function routes(app) {
     app.get('/api/get-product-by-id-category', productRoutes);
     app.get('/api/get-product-hot-sale', productRoutes);
     app.get('/api/get-product-search', productRoutes);
+    app.get('/api/get-product-search-by-category', productRoutes);
 
     //// category
     app.post('/api/create-category', categoryRoutes);
@@ -83,6 +84,7 @@ function routes(app) {
 
     //// product preview
     app.post('/api/create-product-preview', productPreviewRoutes);
+    app.get('/api/get-product-preview-user', productPreviewRoutes);
 
     //// blogs
     app.post('/api/create-blog', blogsRoutes);
