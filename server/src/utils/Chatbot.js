@@ -1,6 +1,6 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-const genAI = new GoogleGenerativeAI('AIzaSyCIN3xFyLn3wKOXfUu9z_meK1VFNSwVBTc');
+const genAI = new GoogleGenerativeAI('');
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 const modelProduct = require('../models/products.model');
@@ -8,7 +8,14 @@ const modelProduct = require('../models/products.model');
 async function askQuestion(question) {
     try {
         const products = await modelProduct.findAll({});
-        const productData = products.map((product) => `Tên ${product.name}, Giá : ${product.price}`).join('\n');
+        const productData = products
+            .map(
+                (product) =>
+                    `Tên ${product.name}, Giá : ${
+                        product.discount > 0 ? product.price - (product.price * product.discount) / 100 : product.price
+                    }`,
+            )
+            .join('\n');
 
         const prompt = `
          Bạn là một trợ lý bán hàng chuyên nghiệp. 
