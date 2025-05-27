@@ -30,6 +30,7 @@ import {
     requestDeleteAllCartBuildPC,
 } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
+import { useStore } from '../../hooks/useStore';
 
 const cx = classNames.bind(styles);
 const { Title } = Typography;
@@ -239,11 +240,14 @@ function BuildPc() {
 
     const navigate = useNavigate();
 
+    const { fetchCart } = useStore();
+
     const handleAddToCart = async () => {
         try {
             await requestAddToCartBuildPcToCart();
-            navigate('/cart');
             await fetchData();
+            await fetchCart();
+            navigate('/cart');
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             console.log(error);

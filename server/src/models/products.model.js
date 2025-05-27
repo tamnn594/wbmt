@@ -60,35 +60,35 @@ const products = connect.define(
             },
         },
         cpu: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         main: {
-            type: DataTypes.UUID,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         ram: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         storage: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         gpu: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         power: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         caseComputer: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         coolers: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: true,
         },
         componentType: {
@@ -107,6 +107,7 @@ const products = connect.define(
                 'headset',
                 'pc',
                 'ssd',
+                'vga',
             ),
             allowNull: false,
         },

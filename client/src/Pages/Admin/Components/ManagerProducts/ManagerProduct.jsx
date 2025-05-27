@@ -67,7 +67,6 @@ function ManagerProduct() {
     };
 
     const handleEdit = (record) => {
-        console.log('Editing record:', record); // Debug log
         setEditingProduct(record);
 
         // Ensure all form fields are set correctly
@@ -194,7 +193,7 @@ function ManagerProduct() {
             title: 'Giá',
             dataIndex: 'price',
             key: 'price',
-            render: (price) => `$${price.toLocaleString()}`,
+            render: (price) => `${price.toLocaleString('vi-VN')} VNĐ`,
         },
 
         {

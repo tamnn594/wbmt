@@ -22,7 +22,7 @@ function LoginUser() {
             navigate('/');
             message.success('Đăng nhập thành công!');
         } catch (error) {
-            message.error('Tài khoản hoặc mật khẩu không chính xác');
+            message.error(error.response.data.message);
         }
     };
 

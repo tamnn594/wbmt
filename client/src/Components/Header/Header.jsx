@@ -142,7 +142,13 @@ function Header() {
                                             <img src={item.images.split(',')[0]} alt="" />
                                             <div>
                                                 <h3>{item.name}</h3>
-                                                <p>{item.price.toLocaleString('vi-VN')} VNĐ</p>
+                                                <p>
+                                                    {(item.discount
+                                                        ? item.price - (item.price * item.discount) / 100
+                                                        : item.price
+                                                    ).toLocaleString('vi-VN')}{' '}
+                                                    VNĐ
+                                                </p>
                                             </div>
                                         </li>
                                     ))

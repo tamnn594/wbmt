@@ -4,6 +4,8 @@ import classNames from 'classnames/bind';
 import styles from './ManagerOrder.module.scss';
 import { requestGetOrderAdmin, requestUpdateOrderStatus } from '../../../../config/request';
 
+import dayjs from 'dayjs';
+
 const cx = classNames.bind(styles);
 
 function ManagerOrder() {
@@ -230,7 +232,9 @@ function ManagerOrder() {
                                 ))}
                             </Space>
                         </Descriptions.Item>
-                        <Descriptions.Item label="Số lượng">{selectedOrder.quantity}</Descriptions.Item>
+                        <Descriptions.Item label="Ngày đặt hàng">
+                            {dayjs(selectedOrder.createdAt).format('HH:mm DD/MM/YYYY')}
+                        </Descriptions.Item>
                         <Descriptions.Item label="Khách hàng">{selectedOrder.fullName}</Descriptions.Item>
                         <Descriptions.Item label="Số điện thoại">{selectedOrder.phone}</Descriptions.Item>
                         <Descriptions.Item label="Địa chỉ">{selectedOrder.address}</Descriptions.Item>

@@ -233,7 +233,7 @@ function DashBoard() {
                         <Table
                             columns={orderColumns}
                             dataSource={recentOrders}
-                            pagination={{ pageSize: 5 }}
+                            pagination={false}
                             scroll={{ x: true }}
                         />
                     </Card>
@@ -243,7 +243,7 @@ function DashBoard() {
                         <Table
                             columns={productColumns}
                             dataSource={topProducts}
-                            pagination={{ pageSize: 5 }}
+                            pagination={false}
                             scroll={{ x: true }}
                         />
                     </Card>

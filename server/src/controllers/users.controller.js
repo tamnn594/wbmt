@@ -30,7 +30,7 @@ class controllerUser {
         const findUser = await modelUser.findOne({ where: { email } });
 
         if (findUser) {
-            throw new BadUserRequestError('Email đã tồn tại');
+            return res.status(400).json({ message: 'Email đã tồn tại' });
         }
 
         const saltRounds = 10;

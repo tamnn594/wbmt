@@ -135,7 +135,9 @@ function HomePage() {
 
             <div className={cx('blogs-section')}>
                 <Divider>
-                    <Title level={2}>Tin tức và Kết nối</Title>
+                    <Title style={{ margin: '20px' }} level={2}>
+                        Tin tức và Kết nối
+                    </Title>
                     <Link to="/blogs">
                         <Button>Xem tất cả</Button>
                     </Link>

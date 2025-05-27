@@ -101,6 +101,7 @@ class controllerProducts {
             gpu,
             power,
             caseComputer,
+            componentType,
             coolers,
             id,
         } = req.body;
@@ -125,6 +126,7 @@ class controllerProducts {
             power,
             caseComputer,
             coolers,
+            componentType,
         });
 
         new OK({

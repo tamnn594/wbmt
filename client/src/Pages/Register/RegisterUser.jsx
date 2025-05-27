@@ -19,7 +19,7 @@ function RegisterUser() {
                 navigate('/');
             }, 2000);
         } catch (error) {
-            message.error(error.response.data.message || 'Đăng ký thất bại!');
+            message.error(error.response.data.message);
         }
     };
 

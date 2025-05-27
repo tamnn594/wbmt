@@ -181,14 +181,23 @@ class controllerCart {
     async addToCartBuildPC(req, res) {
         const { id } = req.user;
         const dataCart1 = await buildPcCart.findAll({ where: { userId: id } });
-        dataCart1.map((item) =>
-            modelCart.create({
-                userId: id,
-                productId: item.productId,
-                quantity: item.quantity,
-                totalPrice: item.totalPrice,
-            }),
-        );
+
+        dataCart1.map(async (item) => {
+            const findCart = await modelCart.findOne({ where: { userId: id, productId: item.productId } });
+
+            if (findCart) {
+                findCart.quantity += item.quantity;
+                findCart.totalPrice += item.totalPrice;
+                await findCart.save();
+            } else {
+                modelCart.create({
+                    userId: id,
+                    productId: item.productId,
+                    quantity: item.quantity,
+                    totalPrice: item.totalPrice,
+                });
+            }
+        });
         await buildPcCart.destroy({ where: { userId: id } });
         new OK({ message: 'The product has been added to the cart' }).send(res);
     }
