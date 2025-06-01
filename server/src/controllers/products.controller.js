@@ -359,7 +359,7 @@ class controllerProducts {
             if (maxPrice) whereClause.price[Op.lte] = maxPrice;
         }
 
-        // Lọc theo ID sản phẩm cụ thể nếu có
+        // // Lọc theo ID sản phẩm cụ thể nếu có
         if (productIds) {
             const ids = productIds.split(',');
             whereClause.id = {

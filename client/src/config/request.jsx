@@ -231,8 +231,8 @@ export const requestUpdateUser = async (data) => {
     return res.data;
 };
 
-export const requestDashboard = async () => {
-    const res = await request.get('/api/dashboard');
+export const requestDashboard = async (params) => {
+    const res = await request.get('/api/dashboard', { params: params });
     return res.data;
 };
 
@@ -310,8 +310,8 @@ export const requestGetCartBuildPc = async () => {
     return res.data;
 };
 
-export const requestGetOrderStats = async () => {
-    const res = await request.get('/api/get-order-stats');
+export const requestGetOrderStats = async (params) => {
+    const res = await request.get('/api/get-order-stats', { params: params });
     return res.data;
 };
 

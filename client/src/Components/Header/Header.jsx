@@ -7,14 +7,7 @@ import { requestGetCategory, requestGetProductSearch, requestLogout } from '../.
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../../hooks/useStore';
 import { Avatar, Dropdown } from 'antd';
-import {
-    UserOutlined,
-    ShoppingOutlined,
-    LogoutOutlined,
-    WindowsOutlined,
-    SearchOutlined,
-    PhoneOutlined,
-} from '@ant-design/icons';
+import { UserOutlined, ShoppingOutlined, LogoutOutlined, WindowsOutlined, SearchOutlined } from '@ant-design/icons';
 
 import useDebounce from '../../hooks/useDebounce';
 
@@ -83,6 +76,8 @@ function Header() {
             Navigate(`/search/${selectedCategory}/${encodeURIComponent(search)}`);
             setSearch('');
             setProductSearch([]);
+        } else {
+            Navigate(`/category/${selectedCategory}`);
         }
     };
 

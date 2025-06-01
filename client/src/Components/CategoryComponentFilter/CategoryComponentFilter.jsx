@@ -46,31 +46,29 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
 
     // Hàm loại bỏ trùng lặp các component dựa trên tên
     const deduplicateComponentsByName = (components) => {
-        const uniqueComponents = {};
-        const uniqueKeys = new Set();
+        const uniqueComponents = new Map();
 
-        // Chuẩn hóa tên và loại bỏ trùng lặp
         components.forEach((component) => {
             if (!component.name) return;
 
-            // Chuẩn hóa tên bằng cách loại bỏ khoảng trắng dư thừa, chuyển thành chữ thường
-            const normalizedName = component.name.trim().toLowerCase().replace(/\s+/g, ' ');
-
-            // Tạo khóa bổ sung từ các thông số quan trọng có trong tên
-            // Trích xuất thông tin từ tên đầy đủ
-            const cpuMatch = normalizedName.match(/i\d-\d+/);
-            const cpuModel = cpuMatch ? cpuMatch[0] : '';
-
-            // Tạo khóa duy nhất cho mỗi sản phẩm dựa trên thông tin quan trọng
-            const key = cpuModel || normalizedName.substring(0, 15);
-
-            if (!uniqueKeys.has(key)) {
-                uniqueKeys.add(key);
-                uniqueComponents[key] = component;
+            // Nếu chưa có component này trong Map, thêm vào
+            if (!uniqueComponents.has(component.name)) {
+                uniqueComponents.set(component.name, {
+                    id: component.id,
+                    name: component.name,
+                    type: component.type,
+                    productId: component.productId,
+                    // Lưu tất cả các productId có cùng tên component
+                    allProductIds: [component.productId],
+                });
+            } else {
+                // Nếu đã có, thêm productId vào mảng allProductIds
+                const existing = uniqueComponents.get(component.name);
+                existing.allProductIds.push(component.productId);
             }
         });
 
-        return Object.values(uniqueComponents);
+        return Array.from(uniqueComponents.values());
     };
 
     useEffect(() => {
@@ -160,11 +158,11 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
         });
     };
 
-    const handleComponentPartChange = (checked, partId, productId) => {
+    const handleComponentPartChange = (checked, partId, productIds) => {
         let newSelectedParts;
 
         if (checked) {
-            newSelectedParts = [...selectedParts, { id: partId, productId }];
+            newSelectedParts = [...selectedParts, { id: partId, productIds }];
         } else {
             newSelectedParts = selectedParts.filter((item) => item.id !== partId);
         }
@@ -172,9 +170,9 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
         setSelectedParts(newSelectedParts);
 
         if (onChange) {
-            // Truyền mảng productIds cho component cha
-            const productIds = newSelectedParts.map((item) => item.productId);
-            onChange(productIds);
+            // Truyền tất cả các productIds cho component cha
+            const allProductIds = newSelectedParts.flatMap((item) => item.productIds);
+            onChange(allProductIds);
         }
     };
 
@@ -230,7 +228,7 @@ function CategoryComponentFilter({ onChange, categoryId, filters, selectedIds = 
                                     <div key={part.id} className={cx('component-item')}>
                                         <Checkbox
                                             onChange={(e) =>
-                                                handleComponentPartChange(e.target.checked, part.id, part.productId)
+                                                handleComponentPartChange(e.target.checked, part.id, part.allProductIds)
                                             }
                                             checked={selectedParts.some((item) => item.id === part.id)}
                                         >

@@ -19,7 +19,7 @@ const cx = classNames.bind(styles);
 function Cart() {
     const [checkBox, setCheckBox] = useState(false);
 
-    const { fetchCart, dataCart } = useStore();
+    const { fetchCart, dataCart, dataUser } = useStore();
 
     const navigate = useNavigate();
 
@@ -118,8 +118,16 @@ function Cart() {
     ];
 
     const [fullName, setFullName] = useState('');
-    const [phone, setPhone] = useState('');
+    const [phone, setPhone] = useState(null);
     const [address, setAddress] = useState('');
+
+    useEffect(() => {
+        if (dataUser) {
+            setFullName(dataUser.fullName);
+            setPhone(dataUser.phone);
+            setAddress(dataUser.address);
+        }
+    }, [dataUser]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -186,7 +194,9 @@ function Cart() {
                                         <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
                                     </Form.Item>
                                     <Form.Item
-                                        name="phone"
+                                        label="SĐT"
+                                        required
+                                        validateTrigger={['onChange', 'onBlur']}
                                         rules={[
                                             {
                                                 pattern: /^0\d{0,9}$/,
@@ -196,13 +206,7 @@ function Cart() {
                                                 required: true,
                                                 message: 'SĐT không được để trống',
                                             },
-                                            {
-                                                max: 10,
-                                                message: 'SĐT tối đa 10 số',
-                                            },
                                         ]}
-                                        label="SĐT"
-                                        validateTrigger={['onChange', 'onBlur']}
                                     >
                                         <Input
                                             value={phone}

@@ -22,6 +22,7 @@ function LoginUser() {
             navigate('/');
             message.success('Đăng nhập thành công!');
         } catch (error) {
+            console.log(error);
             message.error(error.response.data.message);
         }
     };

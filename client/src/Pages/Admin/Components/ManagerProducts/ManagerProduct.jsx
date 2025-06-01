@@ -66,6 +66,8 @@ function ManagerProduct() {
         setIsModalOpen(true);
     };
 
+    console.log(categories);
+
     const handleEdit = (record) => {
         setEditingProduct(record);
 
@@ -75,7 +77,7 @@ function ManagerProduct() {
             price: record.price,
             discount: record.discount || 0,
             stock: record.stock,
-            category: record.category,
+            category: categories.find((item) => item.id === record.categoryId).name,
             description: record.description,
             cpu: record.cpu,
             main: record.main,
@@ -85,6 +87,7 @@ function ManagerProduct() {
             power: record.power,
             caseComputer: record.caseComputer,
             coolers: record.coolers,
+            componentType: record.componentType,
         });
 
         // Set images
