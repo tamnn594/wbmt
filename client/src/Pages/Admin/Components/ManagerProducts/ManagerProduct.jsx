@@ -150,6 +150,7 @@ function ManagerProduct() {
                     description: editorContent,
                     images: imageUrls.join(','),
                     componentType: productType,
+                    category: categories.find((item) => item.name === values.category).id,
                 };
 
                 if (editingProduct) {
