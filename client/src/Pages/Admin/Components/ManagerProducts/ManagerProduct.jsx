@@ -70,6 +70,7 @@ function ManagerProduct() {
 
     const handleEdit = (record) => {
         setEditingProduct(record);
+        setProductType(record.componentType || 'pc')
 
         // Ensure all form fields are set correctly
         form.setFieldsValue({
@@ -150,23 +151,34 @@ function ManagerProduct() {
                     description: editorContent,
                     images: imageUrls.join(','),
                     componentType: productType,
-                    category: categories.find((item) => item.name === values.category).id,
                 };
 
                 if (editingProduct) {
+                    
+                const data2 = {
+                    ...values,
+                    description: editorContent,
+                    images: imageUrls.join(','),
+                    componentType: productType,
+                    category: categories.find((item) => item.name === values.category)?.id,
+                };
+
                     data.id = editingProduct.id;
-                    await requestUpdateProduct(data);
+                    await requestUpdateProduct(data2);
                 } else {
                     await requestCreateProduct(data);
                 }
 
                 await fetchProducts();
+                form.resetFields();
+                setFileList([]);
+                setEditorContent('')
                 message.success(`${editingProduct ? 'Cập nhật' : 'Thêm'} sản phẩm thành công`);
                 setIsModalOpen(false);
             })
             .catch((info) => {
                 console.log('Validate Failed:', info);
-                message.error(info.response.data.message);
+                message.error(info?.response?.data.message);
             });
     };
 
