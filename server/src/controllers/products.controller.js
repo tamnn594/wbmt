@@ -3,82 +3,64 @@ const { OK, Created } = require('../core/success.response');
 const { Op } = require('sequelize');
 
 const modelProducts = require('../models/products.model');
+const modelProductAttributes = require('../models/productAttributes.model');
 const modelCategory = require('../models/category.model');
 const modelBuildPcCart = require('../models/buildPcCart.model');
 const modelUserWatchProduct = require('../models/userWatchProduct.model');
 const modelProductPreview = require('../models/productPreview');
 const modelUser = require('../models/users.model');
+const modelGifts = require('../models/gifts.model');
 
 class controllerProducts {
     async createProduct(req, res) {
-        const {
-            name,
-            price,
-            description,
-            images,
-            category,
-            stock,
-            cpu,
-            main,
-            ram,
-            storage,
-            gpu,
-            power,
-            caseComputer,
-            coolers,
-            componentType,
-            discount,
-        } = req.body;
+        const { name, productCode, price, description, images, category, stock, componentType, discount, attributes, warrantyMonths } = req.body;
 
-        if (!name || !price || !description || !images || !category || !stock || !componentType) {
+        if (!name || !productCode || !price || !description || !images || !category || !stock || !componentType) {
             throw new BadRequestError('Bạn đang thiếu thông tin');
         }
-        if (componentType === 'pc') {
-            const product = await modelProducts.create({
-                name,
-                price,
-                description,
-                discount,
-                images,
-                categoryId: category,
-                stock,
-                cpu,
-                main,
-                ram,
-                storage,
-                gpu,
-                power,
-                caseComputer,
-                coolers,
-                componentType,
-            });
 
-            new Created({
-                message: 'Create product successfully',
-                metadata: product,
-            }).send(res);
-        }
-        if (componentType !== 'pc') {
-            const product = await modelProducts.create({
-                name,
-                price,
-                description,
-                images,
-                categoryId: category,
-                stock,
-                componentType,
-                discount: discount || 0,
-            });
+        const product = await modelProducts.create({
+            name,
+            productCode,
+            price,
+            description,
+            discount: discount || 0,
+            images,
+            categoryId: category,
+            stock,
+            componentType,
+            warrantyMonths: warrantyMonths || 0,
+        });
 
-            new Created({
-                message: 'Create product successfully',
-                metadata: product,
-            }).send(res);
+        // Lưu thuộc tính nếu có
+        if (attributes && Array.isArray(attributes) && attributes.length > 0) {
+            const attrData = attributes
+                .filter((a) => a.key && a.value)
+                .map((a) => ({ productId: product.id, key: a.key, value: a.value }));
+            if (attrData.length > 0) {
+                await modelProductAttributes.bulkCreate(attrData);
+            }
         }
+
+        const productWithAttrs = await modelProducts.findOne({
+            where: { id: product.id },
+            include: [{ model: modelProductAttributes, as: 'attributes' }],
+        });
+
+        new Created({
+            message: 'Create product successfully',
+            metadata: productWithAttrs,
+        }).send(res);
     }
 
     async getProducts(req, res) {
-        const products = await modelProducts.findAll({ order: [['createdAt', 'DESC']] });
+        const products = await modelProducts.findAll({
+            order: [['createdAt', 'DESC']],
+            include: [
+                { model: modelProductAttributes, as: 'attributes' },
+                { model: modelGifts, as: 'gifts', through: { attributes: [] } },
+            ],
+        });
         new OK({
             message: 'Get products successfully',
             metadata: products,
@@ -86,53 +68,52 @@ class controllerProducts {
     }
 
     async updateProduct(req, res) {
-        const {
-            name,
-            price,
-            description,
-            discount,
-            images,
-            category,
-            stock,
-            cpu,
-            main,
-            ram,
-            storage,
-            gpu,
-            power,
-            caseComputer,
-            componentType,
-            coolers,
-            id,
-        } = req.body;
-        const product = await modelProducts.findByPk(id);
+        const { name, productCode, price, description, discount, images, category, stock, componentType, attributes, id, warrantyMonths } = req.body;
+        const product = await modelProducts.findOne({ where: { id } });
+
         if (!product) {
             throw new BadRequestError('Product not found');
         }
 
         await product.update({
             name,
+            productCode,
             price,
             description,
             discount,
-            images: images ? images : product.images,
+            images: images ?? product.images,
             categoryId: category,
             stock,
-            cpu,
-            main,
-            ram,
-            storage,
-            gpu,
-            power,
-            caseComputer,
-            coolers,
             componentType,
+            warrantyMonths: warrantyMonths !== undefined ? warrantyMonths : product.warrantyMonths,
+        });
+
+        // Xóa attributes cũ và tạo lại
+        await modelProductAttributes.destroy({ where: { productId: id } });
+        if (attributes && Array.isArray(attributes) && attributes.length > 0) {
+            const attrData = attributes
+                .filter((a) => a.key && a.value)
+                .map((a) => ({ productId: id, key: a.key, value: a.value }));
+            if (attrData.length > 0) {
+                await modelProductAttributes.bulkCreate(attrData);
+            }
+        }
+
+        const updatedProduct = await modelProducts.findOne({
+            where: { id },
+            include: [{ model: modelProductAttributes, as: 'attributes' }],
         });
 
         new OK({
             message: 'Update product successfully',
-            metadata: product,
+            metadata: updatedProduct,
         }).send(res);
+
+        // Phát sự kiện cập nhật tồn kho real-time
+        const io = req.app.get('io');
+        if (io && stock !== undefined) {
+            io.emit('inventory_updated', { productId: id, newStock: stock });
+        }
     }
 
     async deleteProduct(req, res) {
@@ -179,7 +160,13 @@ class controllerProducts {
 
     async getProductById(req, res) {
         const { id } = req.query;
-        const product = await modelProducts.findOne({ where: { id } });
+        const product = await modelProducts.findOne({
+            where: { id },
+            include: [
+                { model: modelProductAttributes, as: 'attributes' },
+                { model: modelGifts, as: 'gifts', through: { attributes: [] } },
+            ],
+        });
         if (!product) {
             throw new BadRequestError('Product not found');
         }
@@ -325,55 +312,66 @@ class controllerProducts {
     }
 
     async getProductByIdCategory(req, res) {
-        const { id, search, minPrice, maxPrice, sort, productIds } = req.query;
+        const { id, search, minPrice, maxPrice, sort, productIds, brand, attrValue } = req.query;
 
         let whereClause = { categoryId: id };
         let order = [];
+        let includeClause = [{ model: modelProductAttributes, as: 'attributes' }];
 
-        // Xử lý sắp xếp
         switch (sort) {
-            case 'price-asc':
-                order.push(['price', 'ASC']);
-                break;
-            case 'price-desc':
-                order.push(['price', 'DESC']);
-                break;
-            case 'discount':
-                order.push(['discount', 'DESC']);
-                break;
-            default: // newest
-                order.push(['createdAt', 'DESC']);
+            case 'price-asc': order.push(['price', 'ASC']); break;
+            case 'price-desc': order.push(['price', 'DESC']); break;
+            case 'discount': order.push(['discount', 'DESC']); break;
+            default: order.push(['createdAt', 'DESC']);
         }
 
-        // Thêm điều kiện tìm kiếm theo tên
-        if (search) {
-            whereClause.name = {
-                [Op.like]: `%${search}%`,
-            };
+        if (search && search.trim() !== '') {
+            whereClause[Op.or] = [
+                { name: { [Op.like]: `%${search}%` } },
+                { productCode: { [Op.like]: `%${search}%` } }
+            ];
         }
 
-        // Thêm điều kiện lọc theo giá
         if (minPrice || maxPrice) {
             whereClause.price = {};
-            if (minPrice) whereClause.price[Op.gte] = minPrice;
-            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
+            if (minPrice) whereClause.price[Op.gte] = Number(minPrice);
+            if (maxPrice) whereClause.price[Op.lte] = Number(maxPrice);
         }
 
-        // // Lọc theo ID sản phẩm cụ thể nếu có
         if (productIds) {
-            const ids = productIds.split(',');
-            whereClause.id = {
-                [Op.in]: ids,
-            };
+            whereClause.id = { [Op.in]: productIds.split(',') };
         }
 
-        // Lấy danh sách sản phẩm
-        const products = await modelProducts.findAll({
+        // Lọc theo hãng hoặc giá trị attribute
+        const attrFilter = brand || attrValue;
+        if (attrFilter && attrFilter.trim() !== '') {
+            includeClause = [{
+                model: modelProductAttributes,
+                as: 'attributes',
+                required: true,
+                where: { value: { [Op.like]: `%${attrFilter}%` } },
+            }];
+        }
+
+        let products = await modelProducts.findAll({
             where: whereClause,
+            include: includeClause,
             order,
+            distinct: true,
         });
 
-        // Sắp xếp lại theo giá sau giảm giá nếu cần
+        // Fetch lại full attributes sau khi filter join
+        if (attrFilter) {
+            const ids = products.map(p => p.id);
+            products = ids.length > 0
+                ? await modelProducts.findAll({
+                    where: { ...whereClause, id: { [Op.in]: ids } },
+                    include: [{ model: modelProductAttributes, as: 'attributes' }],
+                    order,
+                })
+                : [];
+        }
+
         if (sort === 'price-asc' || sort === 'price-desc') {
             products.sort((a, b) => {
                 const priceA = a.price * (1 - a.discount / 100);
@@ -388,6 +386,7 @@ class controllerProducts {
         }).send(res);
     }
 
+
     async getProductHotSale(req, res) {
         const products = await modelProducts.findAll({ where: { discount: { [Op.gt]: 20 } } });
         new OK({
@@ -397,10 +396,11 @@ class controllerProducts {
     }
 
     async getProductSearch(req, res) {
-        const { search, minPrice, maxPrice, sort, productIds } = req.query;
+        const { search, minPrice, maxPrice, sort, productIds, brand, attrValue } = req.query;
 
         let whereClause = {};
         let order = [];
+        let includeClause = [{ model: modelProductAttributes, as: 'attributes' }];
 
         // Xử lý sắp xếp
         switch (sort) {
@@ -413,39 +413,64 @@ class controllerProducts {
             case 'discount':
                 order.push(['discount', 'DESC']);
                 break;
-            default: // newest
+            default:
                 order.push(['createdAt', 'DESC']);
         }
 
-        // Thêm điều kiện tìm kiếm theo tên
-        // Nếu không có search, trả về tất cả sản phẩm
         if (search && search.trim() !== '') {
-            whereClause.name = {
-                [Op.like]: `%${search}%`,
-            };
+            whereClause[Op.or] = [
+                { name: { [Op.like]: `%${search}%` } },
+                { productCode: { [Op.like]: `%${search}%` } }
+            ];
         }
 
-        // Thêm điều kiện lọc theo giá
         if (minPrice || maxPrice) {
             whereClause.price = {};
-            if (minPrice) whereClause.price[Op.gte] = minPrice;
-            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
+            if (minPrice) whereClause.price[Op.gte] = Number(minPrice);
+            if (maxPrice) whereClause.price[Op.lte] = Number(maxPrice);
         }
 
-        // Lọc theo ID sản phẩm cụ thể nếu có
         if (productIds) {
-            const ids = productIds.split(',');
-            whereClause.id = {
-                [Op.in]: ids,
-            };
+            whereClause.id = { [Op.in]: productIds.split(',') };
         }
 
-        const products = await modelProducts.findAll({
+        // Lọc theo hãng sản xuất (tìm trong value của bất kỳ attribute nào)
+        if (brand && brand.trim() !== '') {
+            includeClause = [{
+                model: modelProductAttributes,
+                as: 'attributes',
+                required: true,
+                where: { value: { [Op.like]: `%${brand}%` } },
+            }];
+        }
+
+        // Lọc theo giá trị attribute cụ thể (VD: dung lượng 512GB)
+        if (attrValue && attrValue.trim() !== '') {
+            includeClause = [{
+                model: modelProductAttributes,
+                as: 'attributes',
+                required: true,
+                where: { value: { [Op.like]: `%${attrValue}%` } },
+            }];
+        }
+
+        let products = await modelProducts.findAll({
             where: whereClause,
+            include: includeClause,
             order,
+            distinct: true,
         });
 
-        // Sắp xếp lại theo giá sau giảm giá nếu cần
+        // Nếu lọc brand/attrValue đã join required, vẫn cần trả đủ attributes
+        if (brand || attrValue) {
+            const ids = products.map(p => p.id);
+            products = await modelProducts.findAll({
+                where: { ...whereClause, id: { [Op.in]: ids } },
+                include: [{ model: modelProductAttributes, as: 'attributes' }],
+                order,
+            });
+        }
+
         if (sort === 'price-asc' || sort === 'price-desc') {
             products.sort((a, b) => {
                 const priceA = a.price * (1 - a.discount / 100);
@@ -461,22 +486,20 @@ class controllerProducts {
     }
 
     async getProductSearchByCategory(req, res) {
-        const { category, search, minPrice, maxPrice, sort, productIds, componentType } = req.query;
+        const { category, search, minPrice, maxPrice, sort, productIds, componentType, brand, attrValue } = req.query;
 
         let whereClause = {};
         let order = [];
+        let includeClause = [{ model: modelProductAttributes, as: 'attributes' }];
 
-        // Chỉ thêm điều kiện categoryId nếu category không phải là 'all'
         if (category !== 'all') {
             whereClause.categoryId = category;
         }
 
-        // Thêm điều kiện componentType nếu có
         if (componentType) {
             whereClause.componentType = componentType;
         }
 
-        // Xử lý sắp xếp
         switch (sort) {
             case 'price-asc':
                 order.push(['price', 'ASC']);
@@ -487,39 +510,64 @@ class controllerProducts {
             case 'discount':
                 order.push(['discount', 'DESC']);
                 break;
-            default: // newest
+            default:
                 order.push(['createdAt', 'DESC']);
         }
 
-        // Thêm điều kiện tìm kiếm theo tên
-        // Nếu không có search, trả về tất cả sản phẩm trong category
         if (search && search.trim() !== '') {
-            whereClause.name = {
-                [Op.like]: `%${search}%`,
-            };
+            whereClause[Op.or] = [
+                { name: { [Op.like]: `%${search}%` } },
+                { productCode: { [Op.like]: `%${search}%` } }
+            ];
         }
 
-        // Thêm điều kiện lọc theo giá
         if (minPrice || maxPrice) {
             whereClause.price = {};
-            if (minPrice) whereClause.price[Op.gte] = minPrice;
-            if (maxPrice) whereClause.price[Op.lte] = maxPrice;
+            if (minPrice) whereClause.price[Op.gte] = Number(minPrice);
+            if (maxPrice) whereClause.price[Op.lte] = Number(maxPrice);
         }
 
-        // Lọc theo ID sản phẩm cụ thể nếu có
         if (productIds) {
-            const ids = productIds.split(',');
-            whereClause.id = {
-                [Op.in]: ids,
-            };
+            whereClause.id = { [Op.in]: productIds.split(',') };
         }
 
-        const products = await modelProducts.findAll({
+        // Lọc theo hãng (tìm trong value của bất kỳ attribute)
+        if (brand && brand.trim() !== '') {
+            includeClause = [{
+                model: modelProductAttributes,
+                as: 'attributes',
+                required: true,
+                where: { value: { [Op.like]: `%${brand}%` } },
+            }];
+        }
+
+        // Lọc theo giá trị attribute cụ thể
+        if (attrValue && attrValue.trim() !== '') {
+            includeClause = [{
+                model: modelProductAttributes,
+                as: 'attributes',
+                required: true,
+                where: { value: { [Op.like]: `%${attrValue}%` } },
+            }];
+        }
+
+        let products = await modelProducts.findAll({
             where: whereClause,
+            include: includeClause,
             order,
+            distinct: true,
         });
 
-        // Sắp xếp lại theo giá sau giảm giá nếu cần
+        // Fetch full attributes after brand/attrValue filter
+        if (brand || attrValue) {
+            const ids = products.map(p => p.id);
+            products = await modelProducts.findAll({
+                where: { ...whereClause, id: { [Op.in]: ids } },
+                include: [{ model: modelProductAttributes, as: 'attributes' }],
+                order,
+            });
+        }
+
         if (sort === 'price-asc' || sort === 'price-desc') {
             products.sort((a, b) => {
                 const priceA = a.price * (1 - a.discount / 100);

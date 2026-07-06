@@ -41,19 +41,18 @@ const PrintImage = ({ dataCart }) => {
                 <div className="print-header">
                     <div className="logo-section">
                         <div className="logo">
-                            <div>PCM</div>
+                            <div>NNT</div>
                         </div>
                         <div className="company-info">
-                            <div className="company-name">PCM</div>
-                            <div>Cơ sở 1: Số 83-85 Thái Hà, Trung Liệt, Đống Đa, Hà Nội</div>
-                            <div>Cơ sở 2: Số 40 Vĩnh Viễn, Phường 2, Quận 10, TP Hồ Chí Minh</div>
-                            <div>Hotline: 087.997.9997</div>
+                            <div className="company-name">Công ty Cổ phần Đầu tư Công nghệ NNT</div>
+                            <div>Địa chỉ: 131 P. Lê Thanh Nghị, Bạch Mai, Hà Nội</div>
+                            <div>Hotline: 0354.241.152</div>
                             <div>
-                                Website: <a href="http://www.pcmarket.vn">www.pcmarket.vn</a>
+                                Website: <a href="http://www.nntstore.vn">www.nntstore.vn</a>
                             </div>
-                            <div>Fanpage: PCM</div>
+                            <div>Fanpage: NNT Store</div>
                             <div>
-                                <a href="https://m.me/pcmarket.vn">https://m.me/pcmarket.vn</a>
+                                <a href="https://m.me/nntstore.vn">https://m.me/nntstore.vn</a>
                             </div>
                         </div>
                     </div>
@@ -114,12 +113,12 @@ const PrintImage = ({ dataCart }) => {
                         <div>có thể bị thay đổi bất cứ lúc nào mà không kịp báo trước.</div>
                         <div>&nbsp;</div>
                         <div>Để biết thêm chi tiết, Quý khách vui lòng liên hệ</div>
-                        <div>Hotline 087.997.9997 hoặc hoặc nhắn tin vào fanpage</div>
+                        <div>Hotline 0354.241.152 hoặc nhắn tin vào fanpage</div>
                         <div>
-                            <a href="https://m.me/pcmarket.vn">https://m.me/pcmarket.vn</a>
+                            <a href="https://m.me/nntstore.vn">https://m.me/nntstore.vn</a>
                         </div>
                     </div>
-                    <div className="thank-you">PCM CẢM ƠN QUÝ KHÁCH</div>
+                    <div className="thank-you">NNT CẢM ƠN QUÝ KHÁCH</div>
                 </div>
             </div>
         </div>

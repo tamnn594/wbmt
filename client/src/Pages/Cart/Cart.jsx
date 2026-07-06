@@ -155,9 +155,14 @@ function Cart() {
             return;
         }
         try {
+            // Đóng gói đầy đủ thông tin từ các ô Input để truyền xuống Backend
             const data = {
                 typePayment,
+                fullName,
+                phone,
+                address
             };
+            
             if (typePayment === 'COD') {
                 const res = await requestPayment(data);
                 message.success('Đặt hàng thành công');

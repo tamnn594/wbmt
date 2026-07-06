@@ -1,6 +1,6 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-const genAI = new GoogleGenerativeAI('');
+const genAI = new GoogleGenerativeAI('AIzaSyChw7AS6yCXQD-IUdDc9cU5goEMXCcBdag');
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 const modelProduct = require('../models/products.model');

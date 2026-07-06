@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    command: --lower_case_table_names=1
+    container_name: shop_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ttluan113
+      MYSQL_DATABASE: computer
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: shop_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=mysql-db
+      - DB_USER=root
+      - DB_PASSWORD=ttluan113
+      - DB_NAME=computer
+      - MYSQL_PORT=3306
+      - SECRET_CRYPTO=123456
+      - JWT_SECRET=123456
+    depends_on:
+      - mysql-db
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:3000
+    container_name: shop_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:

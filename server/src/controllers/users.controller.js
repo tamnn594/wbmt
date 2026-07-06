@@ -4,7 +4,6 @@ const modelProduct = require('../models/products.model');
 const modelPayment = require('../models/payments.model');
 const modelUserWatch = require('../models/userWatchProduct.model');
 const modelOtp = require('../models/otp.model');
-const modelCategory = require('../models/category.model');
 
 const { Op, Sequelize } = require('sequelize');
 
@@ -86,11 +85,11 @@ class controllerUser {
             throw new BadUserRequestError('Vui lòng nhập đầy đủ thông tin');
         }
         const findUser = await modelUser.findOne({ where: { email } });
-        if (findUser.typeLogin === 'google') {
-            return res.status(400).json({ message: 'Tài khoản đăng nhập bằng Google' });
-        }
         if (!findUser) {
             return res.status(400).json({ message: 'Tài khoản hoặc mật khẩu không chính xác' });
+        }
+        if (findUser.typeLogin === 'google') {
+            return res.status(400).json({ message: 'Tài khoản đăng nhập bằng Google' });
         }
         const isPasswordValid = bcrypt.compareSync(password, findUser.password);
         if (!isPasswordValid) {

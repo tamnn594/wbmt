@@ -243,6 +243,12 @@ function BuildPc() {
     const { fetchCart } = useStore();
 
     const handleAddToCart = async () => {
+        // KIỂM TRA: Nếu chưa chọn linh kiện nào thì chặn lại và báo lỗi
+        if (Object.keys(selectedComponents).length === 0) {
+            message.warning('Vui lòng chọn ít nhất 1 linh kiện để thêm vào giỏ hàng!');
+            return; // Dừng hàm tại đây, không cho chạy tiếp xuống dưới
+        }
+
         try {
             await requestAddToCartBuildPcToCart();
             await fetchData();
@@ -251,10 +257,17 @@ function BuildPc() {
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             console.log(error);
+            message.error('Có lỗi xảy ra khi thêm vào giỏ hàng');
         }
     };
 
     const openQuotation = () => {
+        // KIỂM TRA: Nếu chưa chọn linh kiện nào thì chặn lại và báo lỗi
+        if (Object.keys(selectedComponents).length === 0) {
+            message.warning('Vui lòng chọn ít nhất 1 linh kiện trước khi xem và in báo giá!');
+            return; // Dừng hàm tại đây
+        }
+
         window.open('/quotation', '_blank');
     };
 

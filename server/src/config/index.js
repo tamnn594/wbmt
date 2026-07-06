@@ -1,10 +1,17 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
-const connect = new Sequelize('computer', 'root', 'ttluan113', {
-    host: 'localhost',
+const dbName = process.env.DB_NAME || 'computer';
+const dbUser = process.env.DB_USER || 'root';
+const dbPassword = process.env.DB_PASSWORD || '123456';
+const dbHost = process.env.DB_HOST || 'localhost';
+const dbPort = process.env.MYSQL_PORT || 3306;
+
+const connect = new Sequelize(dbName, dbUser, dbPassword, {
+    host: dbHost,
     dialect: 'mysql',
-    port: process.env.MYSQL_PORT,
+    port: dbPort,
+    logging: false,
 });
 
 const connectDB = async () => {

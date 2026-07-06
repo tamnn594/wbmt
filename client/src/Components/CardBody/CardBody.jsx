@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCartPlus } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
 import { requestAddToCart } from '../../config/request';
+import { useStore } from '../../hooks/useStore';
 
 import { message } from 'antd';
 import { useRef, useState, useEffect } from 'react';
@@ -39,6 +40,10 @@ function CardBody({ product }) {
         left: 'right',
     }[placement.split('-')[0]];
 
+    // 1. Khai báo lấy hàm fetchCart từ store ra
+    const { fetchCart } = useStore();
+
+    // 2. Cập nhật lại hàm onAddToCart
     const onAddToCart = async () => {
         const data = {
             productId: product.id,
@@ -46,6 +51,7 @@ function CardBody({ product }) {
         };
         try {
             await requestAddToCart(data);
+            await fetchCart(); // BẮT BUỘC thêm dòng này để ép Header tải lại giỏ hàng ngay lập tức
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             message.error(error.response.data.message);
@@ -220,6 +226,9 @@ function CardBody({ product }) {
                         }}
                     />
                     <h2 className={cx('modal-title')}>{product?.name}</h2>
+                    <p style={{ fontSize: '12px', color: '#888', marginTop: '-8px', marginBottom: '8px' }}>
+                        Mã linh kiện: {product?.productCode || 'Đang cập nhật'}
+                    </p>
 
                     <div className={cx('modal-price-container')}>
                         <div className={cx('price-row')}>

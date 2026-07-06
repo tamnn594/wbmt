@@ -70,6 +70,12 @@ class controllerCart {
             await modelProductComponent.update({ stock: newStock }, { where: { id: productId } });
         }
 
+        // Phát sự kiện cập nhật tồn kho real-time
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('inventory_updated', { productId, newStock });
+        }
+
         new Created({ message: 'Add to cart successfully', metadata: cart }).send(res);
     }
 
@@ -148,6 +154,12 @@ class controllerCart {
                 await modelProduct.update({ stock: newStock }, { where: { id: cartItem.productId } });
             } else {
                 await modelProductComponent.update({ stock: newStock }, { where: { id: cartItem.productId } });
+            }
+
+            // Phát sự kiện cập nhật tồn kho real-time
+            const io = req.app.get('io');
+            if (io) {
+                io.emit('inventory_updated', { productId: cartItem.productId, newStock });
             }
         }
 

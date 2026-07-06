@@ -88,10 +88,10 @@ function Contact() {
             <div className="contact-container" style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto' }}>
                 <Card bordered={false}>
                     <Title level={2} style={{ textAlign: 'center', color: '#1890ff', marginBottom: '30px' }}>
-                        Máy Tính PCM - TƯ VẤN BUILD PC Theo Yêu Cầu 24/7
+                        NNT STORE - TƯ VẤN BUILD PC THEO YÊU CẦU 24/7
                     </Title>
                     <Paragraph style={{ textAlign: 'center', fontSize: '16px' }}>
-                        PCM là đơn vị chuyên cung cấp PC Gaming - PC Đồ Họa - Linh Kiện PC Chất Lượng - Hiệu Năng Cao -
+                        NNT Store là đơn vị chuyên cung cấp PC Gaming - PC Đồ Họa - Linh Kiện PC Chất Lượng - Hiệu Năng Cao -
                         Đẹp Mắt - Giá Cực Tốt.
                     </Paragraph>
                     <Paragraph style={{ textAlign: 'center', fontSize: '16px', marginBottom: '30px' }}>
@@ -305,7 +305,7 @@ function Contact() {
                                                 <Radio value="deposit">
                                                     Cọc 10% giá trị đơn hàng - Nhận hàng kiểm tra rùi thanh toán số tiền
                                                     còn lại - Thời gian tùy theo địa chỉ của bạn: PC Sẽ được phân phối
-                                                    lắp đặt ở Hà Nội và HCM
+                                                    lắp đặt ở Hà Nội và các tỉnh thành toàn quốc
                                                 </Radio>
                                                 <Radio value="fullPayment">
                                                     Thanh toán toàn bộ nhận hàng nhanh nhất
@@ -336,42 +336,29 @@ function Contact() {
                                     </Paragraph>
                                     <Divider style={{ margin: '15px 0' }} />
                                     <Paragraph>
-                                        <Text strong>Tài khoản cá nhân - Ngân hàng TP BANK</Text>
+                                        <Text strong>Tài khoản cá nhân - Ngân hàng NNTBank</Text>
                                         <br />
-                                        STK: 0811 8889 999
+                                        STK: 0354241152
                                         <br />
-                                        Ngân hàng: TP BANK
+                                        Ngân hàng: NNTBank
                                         <br />
-                                        Tên: TRUONG THI NGUYET
+                                        Tên: Nguyen Ngoc Tam
                                     </Paragraph>
                                 </div>
 
                                 <div>
                                     <Title level={4}>Địa chỉ cửa hàng</Title>
                                     <Space direction="vertical" style={{ width: '100%' }}>
-                                        <Card size="small" title="SHOWROOM HÀ NỘI" style={{ marginBottom: '15px' }}>
+                                        <Card size="small" title="SHOWROOM TRUNG TÂM" style={{ marginBottom: '15px' }}>
                                             <Space align="start">
                                                 <EnvironmentOutlined />
                                                 <Paragraph style={{ margin: 0 }}>
-                                                    83-85 Thái Hà, Trung Liệt, Đống Đa, Hà Nội
+                                                    131 P. Lê Thanh Nghị, Bạch Mai, Hà Nội
                                                 </Paragraph>
                                             </Space>
                                             <Space align="start">
                                                 <PhoneOutlined />
-                                                <Paragraph style={{ margin: 0 }}>036.625.8142 (Liên hệ 24/7)</Paragraph>
-                                            </Space>
-                                        </Card>
-
-                                        <Card size="small" title="SHOWROOM HỒ CHÍ MINH">
-                                            <Space align="start">
-                                                <EnvironmentOutlined />
-                                                <Paragraph style={{ margin: 0 }}>
-                                                    40 Vĩnh Viễn, Phường 2, Quận 10, TP Hồ Chí Minh
-                                                </Paragraph>
-                                            </Space>
-                                            <Space align="start">
-                                                <PhoneOutlined />
-                                                <Paragraph style={{ margin: 0 }}>087.997.9997 (Liên hệ 24/7)</Paragraph>
+                                                <Paragraph style={{ margin: 0 }}>0988.123.456 (Liên hệ 24/7)</Paragraph>
                                             </Space>
                                         </Card>
                                     </Space>
@@ -385,22 +372,22 @@ function Contact() {
                                     <Space direction="vertical" style={{ width: '100%' }}>
                                         <Space align="start">
                                             <MailOutlined />
-                                            <Text>l2team.contact@gmail.com</Text>
+                                            <Text>contact@nntstore.vn</Text>
                                         </Space>
                                         <Space align="start">
                                             <FacebookOutlined />
                                             <a
-                                                href="https://www.facebook.com/pcmarket.vn"
+                                                href="https://www.facebook.com/nntstore.vn"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                             >
-                                                facebook.com/pcmarket.vn
+                                                facebook.com/nntstore.vn
                                             </a>
                                         </Space>
                                         <Space align="start">
                                             <EnvironmentOutlined />
-                                            <a href="https://pcmarket.vn/" target="_blank" rel="noopener noreferrer">
-                                                pcmarket.vn
+                                            <a href="https://nntstore.vn/" target="_blank" rel="noopener noreferrer">
+                                                nntstore.vn
                                             </a>
                                         </Space>
                                     </Space>

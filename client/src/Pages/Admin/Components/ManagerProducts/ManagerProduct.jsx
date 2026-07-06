@@ -1,6 +1,6 @@
 import { Table, Button, Space, Modal, Form, Input, InputNumber, Upload, Select, message } from 'antd';
 
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 
 import { Editor } from '@tinymce/tinymce-react';
@@ -14,10 +14,146 @@ import {
     requestUploadImages,
     requestUpdateProduct,
     requestDeleteProduct,
+    requestGetAllGifts,
+    requestSaveProductGifts,
 } from '../../../../config/request';
+import { socket } from '../../../../config/socket';
 
 const cx = classNames.bind(styles);
 const { Search } = Input;
+
+// Gợi ý thuộc tính mặc định theo từng loại sản phẩm
+const DEFAULT_ATTRIBUTES = {
+    pc: [
+        { key: 'CPU', value: '' },
+        { key: 'Mainboard', value: '' },
+        { key: 'RAM', value: '' },
+        { key: 'Ổ cứng', value: '' },
+        { key: 'Card đồ họa', value: '' },
+        { key: 'Nguồn', value: '' },
+        { key: 'Case', value: '' },
+        { key: 'Tản nhiệt', value: '' },
+    ],
+    cpu: [
+        { key: 'Socket', value: '' },
+        { key: 'Số nhân', value: '' },
+        { key: 'Số luồng', value: '' },
+        { key: 'Xung nhịp cơ bản', value: '' },
+        { key: 'Xung nhịp tối đa', value: '' },
+        { key: 'Cache', value: '' },
+        { key: 'TDP', value: '' },
+    ],
+    mainboard: [
+        { key: 'Socket', value: '' },
+        { key: 'Chipset', value: '' },
+        { key: 'Form factor', value: '' },
+        { key: 'Khe RAM', value: '' },
+        { key: 'RAM tối đa', value: '' },
+        { key: 'Khe M.2', value: '' },
+    ],
+    ram: [
+        { key: 'Dung lượng', value: '' },
+        { key: 'Loại RAM', value: '' },
+        { key: 'Tốc độ', value: '' },
+        { key: 'Độ trễ', value: '' },
+    ],
+    ssd: [
+        { key: 'Dung lượng', value: '' },
+        { key: 'Giao tiếp', value: '' },
+        { key: 'Tốc độ đọc', value: '' },
+        { key: 'Tốc độ ghi', value: '' },
+        { key: 'Form factor', value: '' },
+    ],
+    hdd: [
+        { key: 'Dung lượng', value: '' },
+        { key: 'Tốc độ quay', value: '' },
+        { key: 'Giao tiếp', value: '' },
+        { key: 'Cache', value: '' },
+    ],
+    gpu: [
+        { key: 'Chip GPU', value: '' },
+        { key: 'VRAM', value: '' },
+        { key: 'Loại VRAM', value: '' },
+        { key: 'Tốc độ GPU', value: '' },
+        { key: 'Kết nối', value: '' },
+        { key: 'TDP', value: '' },
+    ],
+    vga: [
+        { key: 'Chip GPU', value: '' },
+        { key: 'VRAM', value: '' },
+        { key: 'Loại VRAM', value: '' },
+        { key: 'Tốc độ GPU', value: '' },
+    ],
+    power: [
+        { key: 'Công suất', value: '' },
+        { key: 'Chứng nhận', value: '' },
+        { key: 'Modular', value: '' },
+        { key: 'Kết nối', value: '' },
+    ],
+    cooler: [
+        { key: 'Loại tản nhiệt', value: '' },
+        { key: 'TDP hỗ trợ', value: '' },
+        { key: 'Socket hỗ trợ', value: '' },
+        { key: 'Kích thước quạt', value: '' },
+    ],
+    case: [
+        { key: 'Form factor', value: '' },
+        { key: 'Mainboard hỗ trợ', value: '' },
+        { key: 'Kích thước', value: '' },
+        { key: 'Vị trí quạt', value: '' },
+    ],
+    monitor: [
+        { key: 'Kích thước', value: '' },
+        { key: 'Độ phân giải', value: '' },
+        { key: 'Tần số quét', value: '' },
+        { key: 'Tấm nền', value: '' },
+        { key: 'Thời gian phản hồi', value: '' },
+        { key: 'Kết nối', value: '' },
+    ],
+    keyboard: [
+        { key: 'Loại switch', value: '' },
+        { key: 'Kết nối', value: '' },
+        { key: 'Layout', value: '' },
+        { key: 'Đèn nền', value: '' },
+    ],
+    mouse: [
+        { key: 'DPI', value: '' },
+        { key: 'Kết nối', value: '' },
+        { key: 'Số nút', value: '' },
+        { key: 'Cảm biến', value: '' },
+    ],
+    headset: [
+        { key: 'Driver', value: '' },
+        { key: 'Kết nối', value: '' },
+        { key: 'Tần số đáp ứng', value: '' },
+        { key: 'Micro', value: '' },
+    ],
+    laptop: [
+        { key: 'Bộ vi xử lý (CPU)', value: '' },
+        { key: 'Bộ nhớ RAM', value: '' },
+        { key: 'Ổ cứng lưu trữ', value: '' },
+        { key: 'Card đồ họa (VGA)', value: '' },
+        { key: 'Màn hình', value: '' },
+        { key: 'Dung lượng Pin', value: '' },
+        { key: 'Trọng lượng', value: '' },
+    ],
+    camera: [
+        { key: 'Độ phân giải', value: '' },
+        { key: 'Cảm biến hình ảnh', value: '' },
+        { key: 'Ống kính', value: '' },
+        { key: 'Tầm nhìn ban đêm', value: '' },
+        { key: 'Kết nối', value: '' },
+        { key: 'Tiêu chuẩn chống nước', value: '' },
+    ],
+    pmbq: [
+        { key: 'Thời hạn bản quyền', value: '' }, 
+        { key: 'Số thiết bị hỗ trợ', value: '' }, 
+        { key: 'Hình thức cấp phép', value: '' }, 
+        { key: 'Hệ điều hành hỗ trợ', value: '' }, 
+        { key: 'Loại người dùng', value: '' },
+        { key: 'Phân loại phần mềm', value: '' }, 
+    ],
+};
 
 function ManagerProduct() {
     const [form] = Form.useForm();
@@ -27,6 +163,19 @@ function ManagerProduct() {
     const [editorContent, setEditorContent] = useState('');
     const [productType, setProductType] = useState('pc');
     const [searchKeyword, setSearchKeyword] = useState('');
+    const [attributes, setAttributes] = useState([]);
+    const [gifts, setGifts] = useState([]); // danh sách giftIds đã chọn
+    const [masterGifts, setMasterGifts] = useState([]);
+
+    useEffect(() => {
+        const fetchMasterGifts = async () => {
+            try {
+                const res = await requestGetAllGifts();
+                setMasterGifts(res.metadata || []);
+            } catch (error) {}
+        };
+        fetchMasterGifts();
+    }, []);
 
     const [categories, setCategories] = useState([]);
 
@@ -38,7 +187,6 @@ function ManagerProduct() {
         fetchCategories();
     }, []);
 
-    // Fake data for demonstration
     const [products, setProducts] = useState([]);
     const fetchProducts = async () => {
         const products = await requestGetProducts();
@@ -46,6 +194,20 @@ function ManagerProduct() {
     };
     useEffect(() => {
         fetchProducts();
+    }, []);
+
+    // Lắng nghe sự kiện socket cập nhật tồn kho
+    useEffect(() => {
+        const handleInventoryUpdate = (data) => {
+            setProducts((prev) =>
+                prev.map((p) => (p.id == data.productId ? { ...p, stock: data.newStock } : p))
+            );
+        };
+
+        socket.on('inventory_updated', handleInventoryUpdate);
+        return () => {
+            socket.off('inventory_updated', handleInventoryUpdate);
+        };
     }, []);
 
     // Filter products based on search keyword
@@ -59,42 +221,51 @@ function ManagerProduct() {
         setSearchKeyword(value);
     };
 
+    // Khi chọn loại sản phẩm → tự động điền thuộc tính gợi ý
+    const handleComponentTypeChange = (value) => {
+        setProductType(value);
+        const suggestions = DEFAULT_ATTRIBUTES[value] || [];
+        setAttributes(suggestions.map((a) => ({ ...a })));
+    };
+
     const handleAdd = () => {
         setEditingProduct(null);
         form.resetFields();
         setFileList([]);
+        setEditorContent('');
+        setProductType('pc');
+        setAttributes(DEFAULT_ATTRIBUTES['pc'].map((a) => ({ ...a })));
+        setGifts([]);
         setIsModalOpen(true);
     };
 
-    console.log(categories);
-
-    const handleEdit = (record) => {
+    const handleEdit = async (record) => {
         setEditingProduct(record);
-        setProductType(record.componentType || 'pc')
+        setProductType(record.componentType || 'pc');
 
-        // Ensure all form fields are set correctly
         form.setFieldsValue({
             name: record.name,
             price: record.price,
             discount: record.discount || 0,
             stock: record.stock,
-            category: categories.find((item) => item.id === record.categoryId).name,
+            warrantyMonths: record.warrantyMonths || 0,
+            category: categories.find((item) => item.id === record.categoryId)?.id,
             description: record.description,
-            cpu: record.cpu,
-            main: record.main,
-            ram: record.ram,
-            storage: record.storage,
-            gpu: record.gpu,
-            power: record.power,
-            caseComputer: record.caseComputer,
-            coolers: record.coolers,
             componentType: record.componentType,
+            id: record.id,
         });
+
+        // Load attributes từ record
+        const existingAttrs = record.attributes || [];
+        setAttributes(
+            existingAttrs.length > 0
+                ? existingAttrs.map((a) => ({ key: a.key, value: a.value }))
+                : (DEFAULT_ATTRIBUTES[record.componentType] || []).map((a) => ({ ...a })),
+        );
 
         // Set images
         if (record.images) {
             const imageList = Array.isArray(record.images) ? record.images : record.images.split(',');
-
             setFileList(
                 imageList.map((img, index) => ({
                     uid: `-${index}`,
@@ -105,8 +276,15 @@ function ManagerProduct() {
             );
         }
 
+        // Load gifts nếu đang edit
+        if (record.gifts) {
+            setGifts(record.gifts.map((g) => g.id));
+        } else {
+            setGifts([]);
+        }
+
         setEditorContent(record.description || '');
-        setIsModalOpen(true); // Make sure this is being called
+        setIsModalOpen(true);
     };
 
     const handleDelete = (record) => {
@@ -129,7 +307,6 @@ function ManagerProduct() {
             .then(async (values) => {
                 let imageUrls = [];
 
-                // Handle image uploads only if there are new images
                 const newImages = fileList.filter((file) => file.originFileObj);
                 if (newImages.length > 0) {
                     const formData = new FormData();
@@ -137,12 +314,9 @@ function ManagerProduct() {
                         formData.append('images', file.originFileObj);
                     });
                     const resImages = await requestUploadImages(formData);
-
-                    // Combine new uploaded images with existing images
                     const existingImages = fileList.filter((file) => !file.originFileObj).map((file) => file.url);
                     imageUrls = [...existingImages, ...resImages.images];
                 } else {
-                    // Keep existing images if no new uploads
                     imageUrls = fileList.map((file) => file.url);
                 }
 
@@ -151,41 +325,57 @@ function ManagerProduct() {
                     description: editorContent,
                     images: imageUrls.join(','),
                     componentType: productType,
+                    attributes: attributes.filter((a) => a.key && a.value),
+                    warrantyMonths: values.warrantyMonths || 0,
                 };
 
                 if (editingProduct) {
-                    
-                const data2 = {
-                    ...values,
-                    description: editorContent,
-                    images: imageUrls.join(','),
-                    componentType: productType,
-                    category: categories.find((item) => item.name === values.category)?.id,
-                };
-
-                    data.id = editingProduct.id;
-                    await requestUpdateProduct(data2);
+                    await requestUpdateProduct({
+                        ...data,
+                        category: values.category,
+                        id: editingProduct.id,
+                    });
+                    // Lưu quà tặng
+                    await requestSaveProductGifts({ productId: editingProduct.id, giftIds: gifts });
                 } else {
-                    await requestCreateProduct(data);
+                    const created = await requestCreateProduct(data);
+                    // Lưu quà tặng cho sản phẩm mới
+                    if (created?.metadata?.id) {
+                        await requestSaveProductGifts({ productId: created.metadata.id, giftIds: gifts });
+                    }
                 }
 
                 await fetchProducts();
                 form.resetFields();
                 setFileList([]);
-                setEditorContent('')
+                setEditorContent('');
+                setAttributes([]);
                 message.success(`${editingProduct ? 'Cập nhật' : 'Thêm'} sản phẩm thành công`);
                 setIsModalOpen(false);
             })
             .catch((info) => {
                 console.log('Validate Failed:', info);
-                message.error(info?.response?.data.message);
+                message.error(info?.response?.data?.message || 'Có lỗi xảy ra');
             });
     };
 
-    // Add this useEffect to debug modal state
-    useEffect(() => {
-        console.log('Modal state:', isModalOpen);
-    }, [isModalOpen]);
+    // Thêm một thuộc tính mới rỗng
+    const addAttribute = () => {
+        setAttributes([...attributes, { key: '', value: '' }]);
+    };
+
+    // Xóa thuộc tính theo index
+    const removeAttribute = (index) => {
+        const updated = attributes.filter((_, i) => i !== index);
+        setAttributes(updated);
+    };
+
+    // Cập nhật key hoặc value của thuộc tính
+    const updateAttribute = (index, field, val) => {
+        const updated = [...attributes];
+        updated[index][field] = val;
+        setAttributes(updated);
+    };
 
     const columns = [
         {
@@ -195,8 +385,8 @@ function ManagerProduct() {
             render: (images) => (
                 <img
                     src={images.split(',')[0]}
-                    alt="123"
-                    style={{ width: '100px', height: '100px', borderRadius: '10px' }}
+                    alt="product"
+                    style={{ width: '100px', height: '100px', borderRadius: '10px', objectFit: 'cover' }}
                 />
             ),
         },
@@ -211,11 +401,39 @@ function ManagerProduct() {
             key: 'price',
             render: (price) => `${price.toLocaleString('vi-VN')} VNĐ`,
         },
-
+        {
+            title: 'Loại',
+            dataIndex: 'componentType',
+            key: 'componentType',
+            render: (type) => type?.toUpperCase(),
+        },
         {
             title: 'Kho',
             dataIndex: 'stock',
             key: 'stock',
+        },
+        {
+            title: 'Bảo hành',
+            dataIndex: 'warrantyMonths',
+            key: 'warrantyMonths',
+            render: (months) =>
+                months > 0 ? (
+                    <span style={{ color: '#389e0d', fontWeight: 600 }}>{months} tháng</span>
+                ) : (
+                    <span style={{ color: '#bfbfbf' }}>Không</span>
+                ),
+        },
+        {
+            title: 'Quà tặng',
+            key: 'gifts',
+            render: (_, record) => {
+                const count = record.gifts ? record.gifts.length : 0;
+                return count > 0 ? (
+                    <span style={{ color: '#d46b08', fontWeight: 600 }}>{count} quà tặng</span>
+                ) : (
+                    <span style={{ color: '#bfbfbf' }}>Không</span>
+                );
+            },
         },
         {
             title: 'Thao tác',
@@ -240,9 +458,7 @@ function ManagerProduct() {
             newFileList.splice(index, 1);
             setFileList(newFileList);
         },
-        beforeUpload: (file) => {
-            return false; // Prevent auto upload
-        },
+        beforeUpload: () => false,
         onChange: (info) => {
             setFileList(info.fileList);
         },
@@ -279,6 +495,8 @@ function ManagerProduct() {
                 onOk={handleModalOk}
                 onCancel={() => setIsModalOpen(false)}
                 width={800}
+                okText={editingProduct ? 'Cập nhật' : 'Thêm mới'}
+                cancelText="Hủy"
             >
                 <Form form={form} layout="vertical" className={cx('form')}>
                     <Form.Item
@@ -287,21 +505,25 @@ function ManagerProduct() {
                         rules={[{ required: true, message: 'Vui lòng chọn loại sản phẩm!' }]}
                         initialValue="pc"
                     >
-                        <Select onChange={(value) => setProductType(value)}>
+                        <Select onChange={handleComponentTypeChange}>
                             <Select.Option value="pc">PC</Select.Option>
                             <Select.Option value="cpu">CPU</Select.Option>
                             <Select.Option value="mainboard">Main</Select.Option>
                             <Select.Option value="ram">RAM</Select.Option>
-                            <Select.Option value="hdd">Ổ cứng</Select.Option>
+                            <Select.Option value="hdd">Ổ cứng HDD</Select.Option>
+                            <Select.Option value="ssd">Ổ cứng SSD</Select.Option>
+                            <Select.Option value="gpu">GPU</Select.Option>
+                            <Select.Option value="vga">VGA</Select.Option>
                             <Select.Option value="power">Nguồn</Select.Option>
                             <Select.Option value="case">Case</Select.Option>
-                            <Select.Option value="cooler">Cooler</Select.Option>
+                            <Select.Option value="cooler">Tản nhiệt</Select.Option>
                             <Select.Option value="monitor">Màn hình</Select.Option>
                             <Select.Option value="keyboard">Bàn phím</Select.Option>
                             <Select.Option value="mouse">Chuột</Select.Option>
-                            <Select.Option value="vga">VGA</Select.Option>
-                            <Select.Option value="ssd">SSD</Select.Option>
                             <Select.Option value="headset">Tai nghe</Select.Option>
+                            <Select.Option value="laptop">Laptop</Select.Option>
+                            <Select.Option value="camera">Camera</Select.Option>
+                            <Select.Option value="pmbq">PMBQ</Select.Option>
                         </Select>
                     </Form.Item>
 
@@ -314,11 +536,16 @@ function ManagerProduct() {
                             <Input />
                         </Form.Item>
 
+                        <Form.Item label="Mã sản phẩm" name="productCode" rules={[{ required: true, message: 'Vui lòng nhập mã sản phẩm!' }]}>
+                            <Input placeholder="VD: LAP-MSI-01, CPU-I5..." style={{ textTransform: 'uppercase' }} />
+                        </Form.Item>
+
                         <Form.Item name="price" label="Giá" rules={[{ required: true, message: 'Vui lòng nhập giá!' }]}>
                             <InputNumber
                                 style={{ width: '100%' }}
-                                formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                                parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                parser={(value) => value.replace(/,/g, '')}
+                                addonAfter="VNĐ"
                             />
                         </Form.Item>
 
@@ -326,6 +553,7 @@ function ManagerProduct() {
                             name="discount"
                             label="Giảm giá (%)"
                             rules={[{ required: true, message: 'Vui lòng nhập % giảm giá!' }]}
+                            initialValue={0}
                         >
                             <InputNumber
                                 style={{ width: '100%' }}
@@ -345,7 +573,9 @@ function ManagerProduct() {
                         >
                             <Select>
                                 {categories.map((item) => (
-                                    <Select.Option value={item.id}>{item.name}</Select.Option>
+                                    <Select.Option key={item.id} value={item.id}>
+                                        {item.name}
+                                    </Select.Option>
                                 ))}
                             </Select>
                         </Form.Item>
@@ -356,6 +586,15 @@ function ManagerProduct() {
                             rules={[{ required: true, message: 'Vui lòng nhập số lượng!' }]}
                         >
                             <InputNumber style={{ width: '100%' }} min={0} />
+                        </Form.Item>
+
+                        <Form.Item
+                            name="warrantyMonths"
+                            label="Bảo hành (tháng)"
+                            initialValue={0}
+                            rules={[{ required: true, message: 'Vui lòng nhập thời gian bảo hành!' }]}
+                        >
+                            <InputNumber style={{ width: '100%' }} min={0} addonAfter="tháng" />
                         </Form.Item>
                     </div>
 
@@ -372,8 +611,8 @@ function ManagerProduct() {
                                 toolbar:
                                     'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
                             }}
-                            initialValue="Welcome to TinyMCE!"
-                            onEditorChange={(content, editor) => {
+                            initialValue={editorContent || ''}
+                            onEditorChange={(content) => {
                                 setEditorContent(content);
                                 form.setFieldsValue({ description: content });
                             }}
@@ -398,46 +637,99 @@ function ManagerProduct() {
                         </Upload>
                     </Form.Item>
 
-                    {productType === 'pc' && (
-                        <>
-                            <div className={cx('form-row')}>
-                                <Form.Item name="cpu" label="CPU" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item name="main" label="Mainboard" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                            </div>
+                    {/* Thông số kỹ thuật - Dynamic Attributes */}
+                    <div style={{ marginBottom: 16 }}>
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: 12,
+                            }}
+                        >
+                            <label style={{ fontWeight: 600, fontSize: 14 }}>
+                                Thông số kỹ thuật
+                                <span style={{ color: '#999', fontWeight: 400, marginLeft: 8, fontSize: 12 }}>
+                                    (đã gợi ý theo loại sản phẩm)
+                                </span>
+                            </label>
+                            <Button
+                                type="dashed"
+                                icon={<PlusOutlined />}
+                                onClick={addAttribute}
+                                size="small"
+                            >
+                                Thêm thuộc tính
+                            </Button>
+                        </div>
 
-                            <div className={cx('form-row')}>
-                                <Form.Item name="ram" label="RAM" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item name="storage" label="Ổ cứng" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
+                        {attributes.length === 0 && (
+                            <div
+                                style={{
+                                    color: '#999',
+                                    fontSize: 13,
+                                    textAlign: 'center',
+                                    padding: '12px',
+                                    border: '1px dashed #d9d9d9',
+                                    borderRadius: 6,
+                                }}
+                            >
+                                Chưa có thuộc tính nào. Nhấn "Thêm thuộc tính" để thêm.
                             </div>
+                        )}
 
-                            <div className={cx('form-row')}>
-                                <Form.Item name="gpu" label="Card đồ họa" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item name="power" label="Nguồn" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
+                        {attributes.map((attr, index) => (
+                            <div
+                                key={index}
+                                style={{
+                                    display: 'flex',
+                                    gap: 8,
+                                    marginBottom: 8,
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Input
+                                    placeholder="Tên thuộc tính (VD: CPU, RAM...)"
+                                    value={attr.key}
+                                    onChange={(e) => updateAttribute(index, 'key', e.target.value)}
+                                    style={{ flex: 1 }}
+                                />
+                                <Input
+                                    placeholder="Giá trị (VD: Intel i9-14900K)"
+                                    value={attr.value}
+                                    onChange={(e) => updateAttribute(index, 'value', e.target.value)}
+                                    style={{ flex: 2 }}
+                                />
+                                <Button
+                                    type="text"
+                                    danger
+                                    icon={<MinusCircleOutlined />}
+                                    onClick={() => removeAttribute(index)}
+                                />
                             </div>
+                        ))}
+                    </div>
 
-                            <div className={cx('form-row')}>
-                                <Form.Item name="caseComputer" label="Case" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item name="coolers" label="Tản nhiệt" rules={[{ required: true }]}>
-                                    <Input />
-                                </Form.Item>
-                            </div>
-                        </>
-                    )}
+                    {/* Quà tặng kèm */}
+                    <div style={{ marginBottom: 16 }}>
+                        <label style={{ fontWeight: 600, fontSize: 14, display: 'block', marginBottom: 8 }}>
+                            Quà tặng kèm
+                        </label>
+                        <Select
+                            mode="multiple"
+                            allowClear
+                            placeholder="Chọn quà tặng kèm cho sản phẩm"
+                            value={gifts}
+                            onChange={(vals) => setGifts(vals)}
+                            style={{ width: '100%' }}
+                            options={masterGifts.map((g) => ({
+                                value: g.id,
+                                label: `[Tặng kèm] ${g.name} - ${g.description}`
+                            }))}
+                        />
+                    </div>
                 </Form>
+
             </Modal>
         </div>
     );

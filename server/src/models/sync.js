@@ -10,6 +10,10 @@ const productPreview = require('./productPreview');
 const otp = require('./otp.model');
 const blogs = require('./blogs.model');
 const contact = require('./contact.model');
+const productAttributes = require('./productAttributes.model');
+const gifts = require('./gifts.model');
+const productGifts = require('./productGifts.model');
+const warranty = require('./warranty.model');
 
 // Thiết lập các mối quan hệ giữa các model
 // User - ApiKey: Đã được định nghĩa trong apiKey.model.js
@@ -19,6 +23,22 @@ const contact = require('./contact.model');
 // Category - Products: One-to-Many (Một category có nhiều products)
 Category.hasMany(Product, { foreignKey: 'categoryId' });
 Product.belongsTo(Category, { foreignKey: 'categoryId' });
+
+// Product - ProductAttributes: One-to-Many
+Product.hasMany(productAttributes, { foreignKey: 'productId', as: 'attributes' });
+productAttributes.belongsTo(Product, { foreignKey: 'productId' });
+
+// Product - Gifts: Many-to-Many (thông qua productGifts)
+Product.belongsToMany(gifts, { through: productGifts, foreignKey: 'productId', as: 'gifts' });
+gifts.belongsToMany(Product, { through: productGifts, foreignKey: 'giftId', as: 'products' });
+
+// User - Warranty: One-to-Many
+User.hasMany(warranty, { foreignKey: 'userId' });
+warranty.belongsTo(User, { foreignKey: 'userId' });
+
+// Product - Warranty: One-to-Many
+Product.hasMany(warranty, { foreignKey: 'productId' });
+warranty.belongsTo(Product, { foreignKey: 'productId' });
 
 // User - Cart: One-to-Many (Một user có nhiều items trong cart)
 User.hasMany(cart, { foreignKey: 'userId' });
@@ -65,7 +85,8 @@ const syncDatabase = async () => {
         await User.sync({ alter: false }); // Tạo bảng users trước
         await apiKey.sync({ alter: false }); // Sau đó tạo bảng apiKey
         await Category.sync({ alter: false }); // Tạo bảng category trước
-        await Product.sync({ alter: false }); // Sau đó tạo bảng products
+        await Product.sync({ alter: false }); // Bảng products
+        await productAttributes.sync({ alter: false }); // Tạo bảng productAttributes sau products
         await cart.sync({ alter: false });
         await payments.sync({ alter: false });
         await modelBuildPcCart.sync({ alter: false });
@@ -74,6 +95,9 @@ const syncDatabase = async () => {
         await otp.sync({ alter: false });
         await blogs.sync({ alter: false });
         await contact.sync({ alter: false });
+        await gifts.sync({ alter: true }); // Tạo bảng gifts
+        await productGifts.sync({ alter: true }); // Tạo bảng trung gian
+        await warranty.sync({ alter: true }); // Tạo bảng bảo hành
         console.log('✅ Database synchronized successfully!');
     } catch (error) {
         console.error('❌ Sync error:', error);

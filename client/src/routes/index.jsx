@@ -4,7 +4,7 @@ import BuildPc from '../Pages/BuildPc/BuildPc';
 import Cart from '../Pages/Cart/Cart';
 import DetailProduct from '../Pages/DetailProduct/DetailProduct';
 import ForgotPassword from '../Pages/ForgotPassword/ForgotPassword';
-import Index from '../Pages/InfoUser';
+import Index from '../Pages/InfoUser/Index';
 import LoginUser from '../Pages/LoginUser/LoginUser';
 import RegisterUser from '../Pages/Register/RegisterUser';
 import Checkout from '../Pages/Checkout/PaymentSuccess';

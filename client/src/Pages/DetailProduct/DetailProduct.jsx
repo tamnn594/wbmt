@@ -8,6 +8,7 @@ import Footer from '../../Components/Footer/Footer';
 import { message, Rate } from 'antd';
 import { useStore } from '../../hooks/useStore';
 import dayjs from 'dayjs';
+import { socket } from '../../config/socket';
 
 const cx = classNames.bind(styles);
 
@@ -38,7 +39,11 @@ function DetailProduct() {
     }, []);
 
     const handleIncrement = () => {
-        setQuantity((prev) => prev + 1);
+        if (products?.stock && quantity < products.stock) {
+            setQuantity((prev) => prev + 1);
+        } else {
+            message.warning(`Kho chỉ còn ${products?.stock} sản phẩm`);
+        }
     };
 
     const handleDecrement = () => {
@@ -46,6 +51,29 @@ function DetailProduct() {
             setQuantity((prev) => prev - 1);
         }
     };
+
+    useEffect(() => {
+        const handleInventoryUpdate = (data) => {
+            console.log('Received inventory_updated event:', data);
+            if (data.productId == id) {
+                setProducts((prev) => {
+                    const newStock = data.newStock;
+                    console.log('Updating stock for product', id, 'to', newStock);
+                    // Nếu quantity hiện tại lớn hơn tồn kho mới, cập nhật lại quantity
+                    if (quantity > newStock) {
+                        setQuantity(newStock > 0 ? newStock : 1);
+                    }
+                    return { ...prev, stock: newStock };
+                });
+            }
+        };
+
+        socket.on('inventory_updated', handleInventoryUpdate);
+
+        return () => {
+            socket.off('inventory_updated', handleInventoryUpdate);
+        };
+    }, [id, quantity]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -64,7 +92,7 @@ function DetailProduct() {
         };
         try {
             await requestAddToCart(data);
-            fetchCart();
+            await fetchCart();
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             message.error(error.response.data.message);
@@ -80,7 +108,7 @@ function DetailProduct() {
         };
         try {
             await requestAddToCart(data);
-            fetchCart();
+            await fetchCart();
             navigate('/cart');
         } catch (error) {
             message.error(error.response.data.message);
@@ -113,7 +141,10 @@ function DetailProduct() {
                 </div>
 
                 <div className={cx('product-info')}>
-                    <h1 className={cx('product-title')}>{products.name}</h1>
+                    <h1 className={cx('product-title')}>{products.name}</h1>    
+                    <div style={{ fontSize: '14px', color: '#666', marginBottom: '12px' }}>
+                        Mã sản phẩm: <span style={{ fontWeight: 700, color: '#1d4ed8' }}>{products.productCode || 'Đang cập nhật'}</span>
+                    </div>
 
                     <div className={cx('price-section')}>
                         <span className={cx('current-price')}>
@@ -125,36 +156,160 @@ function DetailProduct() {
                         </span>
                     </div>
 
-                    {products.componentType === 'pc' && (
-                        <div className={cx('specifications')}>
-                            <h3>Mô tả sản phẩm</h3>
-                            <ul>
-                                <li>CPU: {products.cpu}</li>
-                                <li>Mainboard: {products.main}</li>
-                                <li>RAM: {products.ram}</li>
-                                <li>SSD: {products.storage}</li>
-                                <li>GPU: {products.gpu}</li>
-                                <li>Case: {products.caseComputer}</li>
-                                <li>PSU: {products.power}</li>
-                                <li>Tản nhiệt: {products.coolers}</li>
+                    {/* Quà tặng kèm */}
+                    {products.gifts && products.gifts.length > 0 && (
+                        <div
+                            style={{
+                                margin: '16px 0',
+                                background: 'linear-gradient(135deg, #fff7e6 0%, #fff1cc 100%)',
+                                border: '1.5px solid #ffc53d',
+                                borderRadius: 10,
+                                padding: '12px 16px',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    fontWeight: 700,
+                                    color: '#d46b08',
+                                    fontSize: 14,
+                                    marginBottom: 8,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                }}
+                            >
+                                <span style={{ fontSize: 16 }}>*</span> Quả tặng kèm khi mua sản phẩm
+                            </div>
+                            <ul style={{ margin: 0, paddingLeft: 18 }}>
+                                {products.gifts.map((gift, i) => (
+                                    <li
+                                        key={i}
+                                        style={{
+                                            fontSize: 13,
+                                            color: '#333',
+                                            marginBottom: 8,
+                                            lineHeight: 1.6,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 8,
+                                        }}
+                                    >
+                                        {gift.image && (
+                                            <img
+                                                src={gift.image}
+                                                alt={gift.name}
+                                                style={{ width: 30, height: 30, objectFit: 'cover', borderRadius: 4 }}
+                                            />
+                                        )}
+                                        <div>
+                                            <strong style={{ color: '#d46b08' }}>[Tặng kèm]</strong>{' '}
+                                            <span style={{ fontWeight: 600 }}>{gift.name}</span> - {gift.description}
+                                        </div>
+                                    </li>
+                                ))}
                             </ul>
+                        </div>
+                    )}
+                    {/* Bảo hành */}
+                    {products.warrantyMonths > 0 && (
+                        <div
+                            style={{
+                                margin: '12px 0',
+                                background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
+                                border: '1.5px solid #86efac',
+                                borderRadius: 10,
+                                padding: '10px 16px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 10,
+                            }}
+                        >
+                            <span style={{ fontSize: 22 }}>🛡️</span>
+                            <div>
+                                <span
+                                    style={{
+                                        fontWeight: 700,
+                                        color: '#15803d',
+                                        fontSize: 14,
+                                    }}
+                                >
+                                    Bảo hành chính hãng {products.warrantyMonths} tháng
+                                </span>
+                                <div style={{ fontSize: 12, color: '#166534', marginTop: 2 }}>
+                                    Bảo hành được kích hoạt tự động sau khi nhận hàng
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {products.attributes && products.attributes.length > 0 && (
+                        <div className={cx('specifications')}>
+                            <h3>Thông số kỹ thuật</h3>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                <tbody>
+                                    {products.attributes.map((attr, index) => (
+                                        <tr
+                                            key={index}
+                                            style={{
+                                                backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#fff',
+                                            }}
+                                        >
+                                            <td
+                                                style={{
+                                                    padding: '8px 12px',
+                                                    fontWeight: 600,
+                                                    width: '35%',
+                                                    color: '#444',
+                                                    borderBottom: '1px solid #eee',
+                                                }}
+                                            >
+                                                {attr.key}
+                                            </td>
+                                            <td
+                                                style={{
+                                                    padding: '8px 12px',
+                                                    color: '#222',
+                                                    borderBottom: '1px solid #eee',
+                                                }}
+                                            >
+                                                {attr.value}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
 
                     <div className={cx('quantity-section')}>
-                        <span>Số lượng:</span>
-                        <div className={cx('quantity-controls')}>
-                            <button onClick={handleDecrement}>-</button>
-                            <input type="number" value={quantity} readOnly />
-                            <button onClick={handleIncrement}>+</button>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                            <span>Số lượng:</span>
+                            <span style={{ fontSize: 13, color: products?.stock > 0 ? '#52c41a' : '#cf1322', fontWeight: 600 }}>
+                                {products?.stock > 0 ? `Kho: Còn ${products?.stock} sản phẩm` : 'Hết hàng'}
+                            </span>
+                        </div>
+                        <div className={cx('quantity-controls')} style={{ opacity: products?.stock <= 0 ? 0.5 : 1 }}>
+                            <button onClick={handleDecrement} disabled={products?.stock <= 0}>-</button>
+                            <input type="number" value={products?.stock <= 0 ? 0 : quantity} readOnly />
+                            <button onClick={handleIncrement} disabled={products?.stock <= 0}>+</button>
                         </div>
                     </div>
                     {dataUser.id ? (
                         <div className={cx('action-buttons')}>
-                            <button onClick={onBuyNow} className={cx('buy-now')}>
-                                ĐẶT HÀNG
+                            <button 
+                                onClick={onBuyNow} 
+                                className={cx('buy-now')}
+                                disabled={products?.stock <= 0 || quantity > products?.stock}
+                                style={{ opacity: (products?.stock <= 0 || quantity > products?.stock) ? 0.6 : 1, cursor: (products?.stock <= 0 || quantity > products?.stock) ? 'not-allowed' : 'pointer' }}
+                            >
+                                {products?.stock <= 0 ? 'TẠM HẾT HÀNG' : 'ĐẶT HÀNG'}
                             </button>
-                            <button onClick={onAddToCart} className={cx('add-to-cart')}>
+                            <button 
+                                onClick={onAddToCart} 
+                                className={cx('add-to-cart')}
+                                disabled={products?.stock <= 0 || quantity > products?.stock}
+                                style={{ opacity: (products?.stock <= 0 || quantity > products?.stock) ? 0.6 : 1, cursor: (products?.stock <= 0 || quantity > products?.stock) ? 'not-allowed' : 'pointer' }}
+                            >
                                 THÊM VÀO GIỎ
                             </button>
                         </div>

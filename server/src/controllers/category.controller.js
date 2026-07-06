@@ -2,6 +2,7 @@ const { BadRequestError } = require('../core/error.response');
 const { OK, Created, InternalServerError } = require('../core/success.response');
 const modelCategory = require('../models/category.model');
 const modelProduct = require('../models/products.model');
+const modelProductAttributes = require('../models/productAttributes.model');
 const { Op } = require('sequelize');
 
 class controllerCategory {
@@ -40,7 +41,6 @@ class controllerCategory {
 
     async updateCategory(req, res) {
         const { name, image, id } = req.body;
-
         const category = await modelCategory.findByPk(id);
         if (!category) {
             throw new BadRequestError('Category not found');
@@ -49,261 +49,144 @@ class controllerCategory {
         new OK({ message: 'Thành công', metadata: result }).send(res);
     }
 
+    // Lọc bộ lọc linh kiện từ productAttributes (không còn dùng cột cpu/ram cũ)
     async getCategoryByComponentTypes(req, res) {
         const { categoryId } = req.query;
 
-        // Lấy sản phẩm theo danh mục nếu có
         let whereClause = {};
         if (categoryId) {
             whereClause.categoryId = categoryId;
         }
 
-        // Lấy tất cả các sản phẩm theo điều kiện
         const products = await modelProduct.findAll({
             where: whereClause,
-            attributes: [
-                'id',
-                'name',
-                'componentType',
-                'cpu',
-                'ram',
-                'gpu',
-                'storage',
-                'coolers',
-                'power',
-                'caseComputer',
-            ],
+            include: [{ model: modelProductAttributes, as: 'attributes' }],
+            attributes: ['id', 'name', 'componentType'],
         });
 
-        // Map để lưu tên linh kiện và tất cả các sản phẩm có linh kiện đó
-        const componentGroups = {
-            cpu: {},
-            ram: {},
-            vga: {},
-            mainboard: {},
-            ssd: {},
-            hdd: {},
-            power: {},
-            cooler: {},
-            case: {},
-            monitor: {},
-            keyboard: {},
-            mouse: {},
-            headset: {},
-        };
+        const componentGroups = {};
 
-        // Phân tích từng sản phẩm để trích xuất thông tin linh kiện
         products.forEach((product) => {
-            if (product.cpu) {
-                if (!componentGroups.cpu[product.cpu]) {
-                    componentGroups.cpu[product.cpu] = [];
-                }
-                componentGroups.cpu[product.cpu].push({ id: product.id, name: product.cpu });
-            }
-            if (product.ram) {
-                if (!componentGroups.ram[product.ram]) {
-                    componentGroups.ram[product.ram] = [];
-                }
-                componentGroups.ram[product.ram].push({ id: product.id, name: product.ram });
-            }
-            if (product.gpu) {
-                if (!componentGroups.vga[product.gpu]) {
-                    componentGroups.vga[product.gpu] = [];
-                }
-                componentGroups.vga[product.gpu].push({ id: product.id, name: product.gpu });
+            const attrs = product.attributes || [];
+            const componentType = product.componentType;
+
+            // Linh kiện đơn lẻ (không phải pc) → nhóm theo componentType
+            if (componentType && componentType !== 'pc') {
+                if (!componentGroups[componentType]) componentGroups[componentType] = {};
+                if (!componentGroups[componentType][product.name]) componentGroups[componentType][product.name] = [];
+                componentGroups[componentType][product.name].push({ id: product.id, name: product.name });
             }
 
-            if (product.storage) {
-                if (product.storage.toLowerCase().includes('ssd')) {
-                    if (!componentGroups.ssd[product.storage]) {
-                        componentGroups.ssd[product.storage] = [];
-                    }
-                    componentGroups.ssd[product.storage].push({ id: product.id, name: product.storage });
-                } else if (product.storage.toLowerCase().includes('hdd')) {
-                    if (!componentGroups.hdd[product.storage]) {
-                        componentGroups.hdd[product.storage] = [];
-                    }
-                    componentGroups.hdd[product.storage].push({ id: product.id, name: product.storage });
-                }
-            }
+            // Trích xuất từ attributes của pc
+            attrs.forEach((attr) => {
+                const key = attr.key.toLowerCase().replace(/\s+/g, '');
+                let groupKey = null;
 
-            if (product.coolers) {
-                if (!componentGroups.cooler[product.coolers]) {
-                    componentGroups.cooler[product.coolers] = [];
+                if (key.includes('cpu')) groupKey = 'cpu';
+                else if (key.includes('ram')) groupKey = 'ram';
+                else if (key.includes('card') || key.includes('vga') || key.includes('gpu')) groupKey = 'vga';
+                else if (key.includes('main') || key.includes('mainboard')) groupKey = 'mainboard';
+                else if (key.includes('cứng') || key.includes('ssd') || key.includes('nvme') || key.includes('storage')) {
+                    groupKey = attr.value.toLowerCase().includes('hdd') ? 'hdd' : 'ssd';
                 }
-                componentGroups.cooler[product.coolers].push({ id: product.id, name: product.coolers });
-            }
-            if (product.power) {
-                if (!componentGroups.power[product.power]) {
-                    componentGroups.power[product.power] = [];
-                }
-                componentGroups.power[product.power].push({ id: product.id, name: product.power });
-            }
-            if (product.caseComputer) {
-                if (!componentGroups.case[product.caseComputer]) {
-                    componentGroups.case[product.caseComputer] = [];
-                }
-                componentGroups.case[product.caseComputer].push({ id: product.id, name: product.caseComputer });
-            }
+                else if (key.includes('nguồn') || key.includes('power')) groupKey = 'power';
+                else if (key.includes('tản') || key.includes('cooler')) groupKey = 'cooler';
+                else if (key.includes('case') || key.includes('vỏ')) groupKey = 'case';
 
-            // Nếu sản phẩm là một loại linh kiện cụ thể, thêm vào loại tương ứng
-            if (product.componentType && product.componentType !== 'pc') {
-                if (!componentGroups[product.componentType]) {
-                    componentGroups[product.componentType] = {};
+                if (groupKey) {
+                    if (!componentGroups[groupKey]) componentGroups[groupKey] = {};
+                    if (!componentGroups[groupKey][attr.value]) componentGroups[groupKey][attr.value] = [];
+                    componentGroups[groupKey][attr.value].push({ id: product.id, name: attr.value });
                 }
-                if (!componentGroups[product.componentType][product.name]) {
-                    componentGroups[product.componentType][product.name] = [];
-                }
-                componentGroups[product.componentType][product.name].push({ id: product.id, name: product.name });
-            }
+            });
         });
 
-        // Chuyển đổi thành mảng kết quả
         const result = [];
         Object.entries(componentGroups).forEach(([type, components]) => {
             const typeComponents = [];
-            Object.entries(components).forEach(([name, products]) => {
-                products.forEach((product) => {
-                    typeComponents.push({
-                        id: `${type}-${product.id}`,
-                        name: name,
-                        type,
-                        productId: product.id,
-                    });
+            Object.entries(components).forEach(([name, prods]) => {
+                prods.forEach((p) => {
+                    typeComponents.push({ id: `${type}-${p.id}`, name, type, productId: p.id });
                 });
             });
-
-            // Chỉ thêm loại linh kiện nếu có ít nhất 1 linh kiện
             if (typeComponents.length > 0) {
-                result.push({
-                    type,
-                    label: type,
-                    components: typeComponents,
-                });
+                result.push({ type, label: type, components: typeComponents });
             }
         });
 
-        new OK({
-            message: 'Get component parts successfully',
-            metadata: result,
-        }).send(res);
+        new OK({ message: 'Get component parts successfully', metadata: result }).send(res);
     }
 
     async getAllProductsWithFilters(req, res) {
         try {
-            const { categoryId, componentType, cpu, ram, gpu, storage, coolers, power, caseComputer } = req.query;
+            const { search, minPrice, maxPrice, sort, brand, attrValue } = req.query;
 
-            // Lấy tất cả sản phẩm (không áp dụng điều kiện lọc)
-            const allProducts = await modelProduct.findAll({
-                attributes: [
-                    'id',
-                    'name',
-                    'price',
-                    'images',
-                    'componentType',
-                    'cpu',
-                    'ram',
-                    'gpu',
-                    'storage',
-                    'coolers',
-                    'power',
-                    'caseComputer',
-                    'createdAt',
-                ],
-                order: [['createdAt', 'DESC']],
+            let whereClause = {};
+            let order = [];
+            let includeClause = [{ model: modelProductAttributes, as: 'attributes' }];
+
+            // Sắp xếp
+            switch (sort) {
+                case 'price-asc': order.push(['price', 'ASC']); break;
+                case 'price-desc': order.push(['price', 'DESC']); break;
+                case 'discount': order.push(['discount', 'DESC']); break;
+                default: order.push(['createdAt', 'DESC']);
+            }
+
+            // Tìm kiếm theo tên
+            if (search && search.trim() !== '') {
+                whereClause.name = { [Op.like]: `%${search}%` };
+            }
+
+            // Lọc theo giá
+            if (minPrice || maxPrice) {
+                whereClause.price = {};
+                if (minPrice) whereClause.price[Op.gte] = Number(minPrice);
+                if (maxPrice) whereClause.price[Op.lte] = Number(maxPrice);
+            }
+
+            // Lọc theo hãng hoặc giá trị attribute
+            const attrFilter = brand || attrValue;
+            if (attrFilter && attrFilter.trim() !== '') {
+                includeClause = [{
+                    model: modelProductAttributes,
+                    as: 'attributes',
+                    required: true,
+                    where: { value: { [Op.like]: `%${attrFilter}%` } },
+                }];
+            }
+
+            let products = await modelProduct.findAll({
+                where: whereClause,
+                include: includeClause,
+                order,
+                distinct: true,
             });
 
-            // Map để lưu tên linh kiện để đảm bảo không trùng lặp
-            const uniqueComponents = {
-                cpu: new Map(),
-                ram: new Map(),
-                vga: new Map(),
-                mainboard: new Map(),
-                ssd: new Map(),
-                hdd: new Map(),
-                power: new Map(),
-                cooler: new Map(),
-                case: new Map(),
-                monitor: new Map(),
-                keyboard: new Map(),
-                mouse: new Map(),
-                headset: new Map(),
-            };
+            // Fetch lại đầy đủ attributes sau khi đã lọc
+            if (attrFilter) {
+                const ids = products.map(p => p.id);
+                products = ids.length > 0
+                    ? await modelProduct.findAll({
+                        where: { ...whereClause, id: { [Op.in]: ids } },
+                        include: [{ model: modelProductAttributes, as: 'attributes' }],
+                        order,
+                    })
+                    : [];
+            }
 
-            // Phân tích tất cả sản phẩm để trích xuất các bộ lọc có sẵn
-            allProducts.forEach((product) => {
-                if (product.cpu) uniqueComponents.cpu.set(product.cpu, { name: product.cpu, productId: product.id });
-                if (product.ram) uniqueComponents.ram.set(product.ram, { name: product.ram, productId: product.id });
-                if (product.gpu) uniqueComponents.vga.set(product.gpu, { name: product.gpu, productId: product.id });
-
-                if (product.storage) {
-                    if (product.storage.toLowerCase().includes('ssd')) {
-                        uniqueComponents.ssd.set(product.storage, { name: product.storage, productId: product.id });
-                    } else if (product.storage.toLowerCase().includes('hdd')) {
-                        uniqueComponents.hdd.set(product.storage, { name: product.storage, productId: product.id });
-                    }
-                }
-
-                if (product.coolers)
-                    uniqueComponents.cooler.set(product.coolers, { name: product.coolers, productId: product.id });
-                if (product.power)
-                    uniqueComponents.power.set(product.power, { name: product.power, productId: product.id });
-                if (product.caseComputer)
-                    uniqueComponents.case.set(product.caseComputer, {
-                        name: product.caseComputer,
-                        productId: product.id,
-                    });
-
-                // Nếu sản phẩm là một loại linh kiện cụ thể, thêm vào loại tương ứng
-                if (product.componentType && product.componentType !== 'pc') {
-                    if (uniqueComponents[product.componentType]) {
-                        uniqueComponents[product.componentType].set(product.name, {
-                            name: product.name,
-                            productId: product.id,
-                            price: product.price,
-                        });
-                    } else {
-                        uniqueComponents[product.componentType] = new Map();
-                        uniqueComponents[product.componentType].set(product.name, {
-                            name: product.name,
-                            productId: product.id,
-                            price: product.price,
-                        });
-                    }
-                }
-            });
-
-            // Chuyển đổi từ Map thành mảng kết quả
-            const filters = [];
-            Object.entries(uniqueComponents).forEach(([type, components]) => {
-                if (components && components.size > 0) {
-                    const typeComponents = [];
-                    components.forEach((component, key) => {
-                        typeComponents.push({
-                            id: `${type}-${component.productId}`,
-                            name: key,
-                            type,
-                            productId: component.productId,
-                        });
-                    });
-
-                    // Chỉ thêm loại linh kiện nếu có ít nhất 1 linh kiện
-                    if (typeComponents.length > 0) {
-                        filters.push({
-                            type,
-                            label: type,
-                            components: typeComponents,
-                        });
-                    }
-                }
-            });
+            // Sắp xếp theo giá sau giảm giá
+            if (sort === 'price-asc' || sort === 'price-desc') {
+                products.sort((a, b) => {
+                    const priceA = a.price * (1 - a.discount / 100);
+                    const priceB = b.price * (1 - b.discount / 100);
+                    return sort === 'price-asc' ? priceA - priceB : priceB - priceA;
+                });
+            }
 
             new OK({
                 message: 'Get products successfully',
-                metadata: {
-                    products: allProducts,
-                    filters,
-                },
+                metadata: { products, filters: [] },
             }).send(res);
         } catch (error) {
             console.error('Error fetching products:', error);

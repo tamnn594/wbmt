@@ -9,6 +9,8 @@ import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     FileOutlined,
+    GiftOutlined,
+    ToolOutlined,
 } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 
@@ -21,6 +23,8 @@ import { requestAdmin } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
 import ManagerBlogs from './Components/ManagerBlogs/ManagerBlogs';
 import ManagerContact from './Components/ManagerContact/ManagerContact';
+import ManagerGifts from './Components/ManagerGifts/ManagerGifts';
+import ManagerWarranty from './Components/ManagerWarranty/ManagerWarranty';
 const { Header, Sider, Content } = Layout;
 const cx = classNames.bind(styles);
 
@@ -57,6 +61,16 @@ function Admin() {
             key: 'category',
             icon: <FileOutlined />,
             label: 'Quản lý danh mục',
+        },
+        {
+            key: 'gifts',
+            icon: <GiftOutlined />,
+            label: 'Quản lý quà tặng',
+        },
+        {
+            key: 'warranty',
+            icon: <ToolOutlined />,
+            label: 'Quản lý bảo hành',
         },
         {
             key: 'order',
@@ -102,6 +116,10 @@ function Admin() {
                 return <DashBoard />;
             case 'category':
                 return <ManagerCategory />;
+            case 'gifts':
+                return <ManagerGifts />;
+            case 'warranty':
+                return <ManagerWarranty />;
             case 'order':
                 return <ManagerOrder />;
             case 'users':

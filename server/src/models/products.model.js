@@ -17,6 +17,11 @@ const products = connect.define(
                 len: [2, 500],
             },
         },
+        productCode: {
+        type: DataTypes.STRING,
+        allowNull: true, // Tạm để true để không bị lỗi với các sản phẩm cũ đã tạo
+        unique: true,
+        },
         price: {
             type: DataTypes.FLOAT,
             allowNull: false,
@@ -59,61 +64,19 @@ const products = connect.define(
                 min: 0,
             },
         },
-        cpu: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        main: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        ram: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        storage: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        gpu: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        power: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        caseComputer: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
-        coolers: {
-            type: DataTypes.TEXT,
-            allowNull: true,
-        },
         componentType: {
-            type: DataTypes.ENUM(
-                'cpu',
-                'mainboard',
-                'ram',
-                'hdd',
-                'gpu',
-                'power',
-                'cooler',
-                'case',
-                'monitor',
-                'keyboard',
-                'mouse',
-                'headset',
-                'pc',
-                'ssd',
-                'vga',
-            ),
+            type: DataTypes.STRING(70),
             allowNull: false,
+        },
+        warrantyMonths: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
+            validate: { min: 0 },
         },
     },
     {
-        timestamps: true, // Adds createdAt and updatedAt
+        timestamps: true,
     },
 );
 module.exports = products;

@@ -1,7 +1,8 @@
 import axios from 'axios';
 import cookies from 'js-cookie';
+
 const request = axios.create({
-    baseURL: 'http://localhost:3000',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
     withCredentials: true,
 });
 
@@ -34,6 +35,54 @@ export const requestGetProductSearch = async (params) => {
 
 export const requestCreateContact = async (data) => {
     const res = await request.post('/api/create-contact', data);
+    return res.data;
+};
+
+// Master Gifts Library
+export const requestGetAllGifts = async () => {
+    const res = await request.get('/api/get-gifts');
+    return res.data;
+};
+
+export const requestCreateGift = async (data) => {
+    const res = await request.post('/api/create-gift', data);
+    return res.data;
+};
+
+export const requestUpdateGift = async (data) => {
+    const res = await request.post('/api/update-gift', data);
+    return res.data;
+};
+
+export const requestDeleteGift = async (id) => {
+    const res = await request.delete('/api/delete-gift', { params: { id } });
+    return res.data;
+};
+
+// Warranty (Bảo hành)
+export const requestCreateWarranty = async (data) => {
+    const res = await request.post('/api/create-warranty', data);
+    return res.data;
+};
+
+export const requestGetMyWarranties = async () => {
+    const res = await request.get('/api/get-my-warranties');
+    return res.data;
+};
+
+export const requestGetAllWarranties = async () => {
+    const res = await request.get('/api/get-all-warranties');
+    return res.data;
+};
+
+export const requestUpdateWarrantyStatus = async (data) => {
+    const res = await request.post('/api/update-warranty-status', data);
+    return res.data;
+};
+
+// Product Gifts Mapping
+export const requestSaveProductGifts = async (data) => {
+    const res = await request.post('/api/save-product-gifts', data);
     return res.data;
 };
 

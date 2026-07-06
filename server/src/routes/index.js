@@ -6,6 +6,9 @@ const paymentsRoutes = require('./payments.routes');
 const productPreviewRoutes = require('./productPreview.routes');
 const blogsRoutes = require('./blogs.routes');
 const contactRoutes = require('./contact.routes');
+const productGiftsRoutes = require('./productGifts.routes');
+const giftsRoutes = require('./gifts.routes');
+const warrantyRoutes = require('./warranty.routes');
 const multer = require('multer');
 const path = require('path');
 
@@ -96,6 +99,21 @@ function routes(app) {
     //// contact
     app.post('/api/create-contact', contactRoutes);
     app.get('/api/get-contacts', contactRoutes);
+
+    //// product gifts mapping
+    app.post('/api/save-product-gifts', productGiftsRoutes);
+
+    //// master gifts library
+    app.get('/api/get-gifts', giftsRoutes);
+    app.post('/api/create-gift', giftsRoutes);
+    app.post('/api/update-gift', giftsRoutes);
+    app.delete('/api/delete-gift', giftsRoutes);
+
+    //// warranty
+    app.post('/api/create-warranty', warrantyRoutes);
+    app.get('/api/get-my-warranties', warrantyRoutes);
+    app.get('/api/get-all-warranties', warrantyRoutes);
+    app.post('/api/update-warranty-status', warrantyRoutes);
 
     app.post('/api/upload', upload.single('image'), (req, res) => {
         const file = req.file;
